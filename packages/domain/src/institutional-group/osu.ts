@@ -173,7 +173,13 @@ export const OSUS: readonly Osu[] = [
     id: "201020888R",
     code: "OSU-Réunion",
     name: "Observatoire des sciences de l'univers de La Réunion",
-    organizationRors: ["02feahw73", "0233st365", "044jxhp58", "05q3vnk25"],
+    organizationRors: [
+      "02feahw73",
+      "0233st365",
+      "044jxhp58",
+      "05q3vnk25",
+      "005ypkf75",
+    ],
   },
   {
     id: "201220920S",
@@ -189,6 +195,7 @@ export const OSUS: readonly Osu[] = [
       "03wkt5x30",
       "02ryfmr77",
       "003vg9w96",
+      "05a0dhs15",
     ],
   },
   {
@@ -201,7 +208,7 @@ export const OSUS: readonly Osu[] = [
     id: "200810872M",
     code: "IUEM",
     name: "Institut Universitaire Européen de la Mer",
-    organizationRors: ["02feahw73", "044jxhp58", "05q3vnk25"],
+    organizationRors: ["02feahw73", "044jxhp58", "05q3vnk25", "01b8h3982"],
   },
   {
     id: "201220893M",
@@ -235,6 +242,7 @@ export const OSUS: readonly Osu[] = [
       "03mkjjy25",
       "05q3vnk25",
       "03wkt5x30",
+      "05a0dhs15",
     ],
   },
 ];

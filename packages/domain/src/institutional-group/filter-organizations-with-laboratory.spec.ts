@@ -2,6 +2,7 @@ import { filterOrganizationsWithLaboratory } from "./filter-organizations-with-l
 
 const ORLEANS = "014zrew76";
 const INSU = "04kdfz702";
+const BREST = "01b8h3982";
 
 describe("filterOrganizationsWithLaboratory", () => {
   it("should not offer an organization without a laboratory", () => {
@@ -10,6 +11,7 @@ describe("filterOrganizationsWithLaboratory", () => {
     );
 
     expect(offered).toContain(ORLEANS);
+    expect(offered).toContain(BREST);
     expect(offered).not.toContain(INSU);
   });
 });

@@ -70,6 +70,7 @@ export const LABORATORIES: readonly Laboratory[] = [
       "04h1h0y33",
       "03mkjjy25",
       "05q3vnk25",
+      "05a0dhs15",
     ],
   },
   {
@@ -87,7 +88,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "IUEM",
     name: "Institut Universitaire Européen de la Mer",
     osu: "IUEM",
-    organizationRors: ["02feahw73", "05q3vnk25"],
+    organizationRors: ["02feahw73", "05q3vnk25", "01b8h3982"],
   },
   {
     id: "201420664E",
@@ -169,7 +170,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "EMMAH",
     name: "Environnement Méditerranéen et Modélisation des Agro-Hydrosystèmes",
     osu: null,
-    organizationRors: ["003vg9w96"],
+    organizationRors: ["003vg9w96", "00mfpxb84"],
   },
   {
     id: "201320566C",
@@ -512,7 +513,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "LOPS",
     name: "LABORATOIRE D'OCEANOGRAPHIE PHYSIQUE ET SPATIALE",
     osu: "IUEM",
-    organizationRors: ["02feahw73", "044jxhp58", "05q3vnk25"],
+    organizationRors: ["02feahw73", "044jxhp58", "05q3vnk25", "01b8h3982"],
   },
   {
     id: "200817617U",
@@ -528,7 +529,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "GEO-OCEAN",
     name: "Laboratoire Géosciences Océan",
     osu: "IUEM",
-    organizationRors: ["02feahw73", "044jxhp58"],
+    organizationRors: ["02feahw73", "044jxhp58", "01b8h3982"],
   },
   {
     id: "200816948S",
@@ -536,7 +537,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "LEMAR",
     name: "Laboratoire des sciences de l'environnement marin",
     osu: "IUEM",
-    organizationRors: ["02feahw73", "044jxhp58", "05q3vnk25"],
+    organizationRors: ["02feahw73", "044jxhp58", "05q3vnk25", "01b8h3982"],
   },
   {
     id: "199612339J",
@@ -710,7 +711,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "ESPACE",
     name: "Etudes des structures, des processus d'adaptation et des changements de l'espace",
     osu: null,
-    organizationRors: ["02feahw73", "035xkbk20", "019tgvf94"],
+    organizationRors: ["02feahw73", "035xkbk20", "019tgvf94", "00mfpxb84"],
   },
   {
     id: "201220274P",
@@ -846,7 +847,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "LPENS",
     name: "Laboratoire de physique de l'ENS",
     osu: null,
-    organizationRors: ["02feahw73", "02en5vm52", "05f82e368"],
+    organizationRors: ["02feahw73", "02en5vm52", "05f82e368", "05a0dhs15"],
   },
   {
     id: "200212762T",
@@ -854,7 +855,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "LACy",
     name: "Laboratoire de l'Atmosphère et des Cyclones",
     osu: "OSU-Réunion",
-    organizationRors: ["02feahw73", "0233st365"],
+    organizationRors: ["02feahw73", "0233st365", "005ypkf75"],
   },
   {
     id: "200212766X",
@@ -933,7 +934,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "LABORATOIRE DE GÉOLOGIE DE L'ENS",
     name: "Laboratoire de Géologie de l'Ecole Normale Supérieure",
     osu: "Ecce Terra",
-    organizationRors: ["02feahw73"],
+    organizationRors: ["02feahw73", "05a0dhs15"],
   },
   {
     id: "199812867Z",
@@ -941,7 +942,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "LMD",
     name: "Laboratoire de météorologie dynamique",
     osu: "Ecce Terra",
-    organizationRors: ["02feahw73", "02en5vm52"],
+    organizationRors: ["02feahw73", "02en5vm52", "05a0dhs15"],
   },
   {
     id: "199812942F",
@@ -965,7 +966,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "ENTROPIE",
     name: "Ecologie marine tropicale dans les Océans Pacifique et Indien",
     osu: "OSU-Réunion",
-    organizationRors: ["044jxhp58", "05q3vnk25"],
+    organizationRors: ["044jxhp58", "05q3vnk25", "005ypkf75"],
   },
   {
     id: "200610854B",
@@ -1053,7 +1054,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "OSU-Réunion",
     name: "Unité mixte de service de l'OSU de la Réunion",
     osu: "OSU-Réunion",
-    organizationRors: ["02feahw73", "05q3vnk25", "0233st365"],
+    organizationRors: ["02feahw73", "05q3vnk25", "0233st365", "005ypkf75"],
   },
   {
     id: "201220893M",
@@ -1083,7 +1084,7 @@ export const LABORATORIES: readonly Laboratory[] = [
     acronym: "LSBB",
     name: "Laboratoire souterrain à bas bruit",
     osu: null,
-    organizationRors: ["02feahw73"],
+    organizationRors: ["02feahw73", "00mfpxb84"],
   },
   {
     id: "201320582V",
