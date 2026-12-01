@@ -29,9 +29,11 @@ const DEFAULT_LABEL_SIZE_CM: LabelSizeCm = 3;
 
 export function PrintSampleLabelDialog({
   igsn,
+  doiPrefix,
   name,
 }: {
   igsn: string;
+  doiPrefix: string | null;
   name: string;
 }) {
   const [sizeCm, setSizeCm] = useState<LabelSizeCm>(DEFAULT_LABEL_SIZE_CM);
@@ -71,6 +73,7 @@ export function PrintSampleLabelDialog({
         </RadioGroup>
         <SampleLabel
           igsn={igsn}
+          doiPrefix={doiPrefix}
           name={name}
           sizeCm={sizeCm}
           className="mx-auto flex"
@@ -78,6 +81,7 @@ export function PrintSampleLabelDialog({
         {createPortal(
           <SampleLabel
             igsn={igsn}
+            doiPrefix={doiPrefix}
             name={name}
             sizeCm={sizeCm}
             className="sample-label hidden print:flex"

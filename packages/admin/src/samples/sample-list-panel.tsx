@@ -27,8 +27,9 @@ export function SampleListPanel({
   const total = query.data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / perPage));
 
-  const labels = (query.data?.data ?? []).flatMap(({ id, igsn, name }) =>
-    selection.rowSelection[id] && igsn ? [{ id, igsn, name }] : [],
+  const labels = (query.data?.data ?? []).flatMap(
+    ({ id, igsn, doiPrefix, name }) =>
+      selection.rowSelection[id] && igsn ? [{ id, igsn, doiPrefix, name }] : [],
   );
 
   const sorting: SortingState = sort
