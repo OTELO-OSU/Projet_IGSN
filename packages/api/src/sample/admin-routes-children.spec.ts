@@ -18,9 +18,10 @@ import { provisionUser } from "../tests/provision-user.ts";
 import { draft, publishableSample } from "../tests/sample-fixtures.ts";
 import { seriesIdOf } from "../tests/series-id-of.ts";
 import {
+  doiOf,
   doiUrlOf,
-  relationPutsOf,
   registerDois,
+  relationPutsOf,
   STUB_DATACITE_CONFIG,
   stubDataCite,
 } from "../tests/stub-datacite.ts";
@@ -552,12 +553,15 @@ describe("a series at DataCite", () => {
       }).toEqual({
         status: 200,
         hasPart: [
-          { url: doiUrlOf(series.igsn), related: [kept.igsn, added.igsn] },
+          {
+            url: doiUrlOf(series.igsn),
+            related: [doiOf(kept.igsn), doiOf(added.igsn)],
+          },
         ],
         isPartOf: [
           { url: doiUrlOf(series.igsn), related: [] },
           { url: doiUrlOf(dropped.igsn), related: [] },
-          { url: doiUrlOf(added.igsn), related: [series.igsn] },
+          { url: doiUrlOf(added.igsn), related: [doiOf(series.igsn)] },
         ].sort((a, b) => a.url.localeCompare(b.url)),
         statuses: ["published", "published", "published"],
       });
@@ -604,7 +608,7 @@ describe("a series at DataCite", () => {
         child: before,
         isPartOf: [
           { url: doiUrlOf(series.igsn), related: [] },
-          { url: doiUrlOf(child.igsn), related: [series.igsn] },
+          { url: doiUrlOf(child.igsn), related: [doiOf(series.igsn)] },
         ].sort((a, b) => a.url.localeCompare(b.url)),
       });
     },

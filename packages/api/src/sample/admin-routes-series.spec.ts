@@ -17,6 +17,7 @@ import { provisionUser } from "../tests/provision-user.ts";
 import { publishableSample } from "../tests/sample-fixtures.ts";
 import { seriesIdOf } from "../tests/series-id-of.ts";
 import {
+  doiOf,
   doiUrlOf,
   registerDois,
   relationPutsOf,
@@ -417,12 +418,12 @@ describe("a series member at DataCite", () => {
       }).toEqual({
         status: 200,
         isPartOf: [
-          { url: doiUrlOf(member.igsn), related: [series.igsn] },
+          { url: doiUrlOf(member.igsn), related: [doiOf(series.igsn)] },
           { url: doiUrlOf(series.igsn), related: [] },
         ],
         hasPart: [
           { url: doiUrlOf(member.igsn), related: [] },
-          { url: doiUrlOf(series.igsn), related: [member.igsn] },
+          { url: doiUrlOf(series.igsn), related: [doiOf(member.igsn)] },
         ],
       });
     },

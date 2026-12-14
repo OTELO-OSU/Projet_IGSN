@@ -9,7 +9,6 @@ import type {
   DataCiteCreator,
 } from "./datacite-schema.ts";
 
-import { joinContactName } from "../contact-name.ts";
 import { ORCID_SCHEME_URI, ROR_SCHEME_URI } from "./datacite-schema.ts";
 
 const CONTRIBUTOR_TYPE_BY_ROLE: Record<
@@ -71,20 +70,34 @@ const toAgent = ({ agent }: CoreAgentRole): DataCiteCreator => {
   if (agent.agentType === "Organization") {
     return { name: agent.name, nameType: "Organizational", nameIdentifiers };
   }
+  const { firstname, lastname } = agent;
   return {
-    name: joinContactName(agent.firstname, agent.lastname),
+    name: [lastname, firstname].filter(Boolean).join(", "),
     nameType: "Personal",
+    givenName: firstname,
+    familyName: lastname,
     nameIdentifiers,
     affiliation: agent.affiliations?.map(toAffiliation),
   };
 };
 
+const withRole = (
+  responsibility: CoreSample["responsibility"],
+  role: CoreRole,
+): DataCiteCreator[] =>
+  responsibility.filter(({ roles }) => roles[0] === role).map(toAgent);
+
+// DataCite refuses a record without a creator, and our Core emits the Creator
+// only when the owner's account carries a name: fall back on the collector,
+// then on the registrant organization, as DataCite advises for IGSNs.
 export function toDataCiteCreators(
   responsibility: CoreSample["responsibility"],
 ): DataCiteCreator[] {
-  return responsibility
-    .filter(({ roles }) => roles[0] === "Creator")
-    .map(toAgent);
+  for (const role of ["Creator", "Collector", "Registrant"] as const) {
+    const creators = withRole(responsibility, role);
+    if (creators.length > 0) return creators;
+  }
+  return [];
 }
 
 export function toDataCiteContributors(

@@ -2,16 +2,12 @@ import type { CoreSample } from "../core/core-sample-schema.ts";
 import type { DataCiteSample } from "./datacite-schema.ts";
 
 import {
-  coreRelationType,
-  coreTargetResourceType,
-  toParentIdentifierType,
-} from "../core/core-relation-schema.ts";
-import {
   CORE_LICENCE_URI,
   mainTitleOf,
   OTELO_ROR_URI,
 } from "../core/core-sample-schema.ts";
 import { operatorAgentRoles } from "../core/operator-agent-roles.ts";
+import { englishSampleLabels } from "../english-sample-labels.ts";
 import {
   mineralClassificationText,
   toMindatUri,
@@ -26,13 +22,17 @@ import {
   toDataCiteCreators,
 } from "./to-datacite-agents.ts";
 import { toDataCiteDates } from "./to-datacite-dates.ts";
+import {
+  toDataCiteDescriptions,
+  toDataCiteResourceType,
+} from "./to-datacite-descriptions.ts";
 import { toDataCiteFundingReferences } from "./to-datacite-funding.ts";
 import { toDataCiteGeoLocations } from "./to-datacite-geolocations.ts";
-
-const OUTSIDE_DATACITE_RESOURCE_TYPES = new Set([
-  "FieldNotebook",
-  "SamplingManagementPlan",
-]);
+import {
+  type DoiChild,
+  type RegistryDois,
+  toDataCiteRelatedIdentifiers,
+} from "./to-datacite-related-identifiers.ts";
 
 type Licence = Omit<DataCiteSample["rightsList"][number], "rightsUri">;
 
@@ -49,15 +49,25 @@ type Quantity = { value: number; unitCode: string };
 const toSize = (quantity: Quantity | undefined): string[] =>
   quantity == null ? [] : [`${quantity.value} ${quantity.unitCode}`];
 
-const toDescription = (
-  description: string | undefined,
-  descriptionType: DataCiteSample["descriptions"][number]["descriptionType"],
-): DataCiteSample["descriptions"] =>
-  description == null ? [] : [{ description, descriptionType }];
+// Sample type and nature as subjects, labelled in English, coded with our id.
+const toClassificationSubject = (
+  subject: string,
+  {
+    id,
+    schemeName,
+    schemeURI,
+  }: { id: string; schemeName: string; schemeURI: string },
+) => ({
+  subject,
+  subjectScheme: schemeName,
+  schemeUri: schemeURI,
+  classificationCode: id,
+});
 
 export function toDataCiteSample(
   core: CoreSample,
-  children: readonly { igsn: string }[] = [],
+  children: readonly DoiChild[] = [],
+  registryDois: RegistryDois = new Map(),
 ): DataCiteSample {
   const { classification, identification, physicalDescription, production } =
     core;
@@ -78,7 +88,7 @@ export function toDataCiteSample(
     },
     publicationYear: core.publication.publicationYear,
     types: {
-      resourceType: classification.materialCategories[0]?.label,
+      resourceType: toDataCiteResourceType(classification),
       resourceTypeGeneral: RESOURCE_TYPE_GENERAL,
     },
     subjects: [
@@ -87,6 +97,13 @@ export function toDataCiteSample(
         subjectScheme: concept.schemeName,
         schemeUri: concept.schemeURI,
       })),
+      ...classification.sampleObjectTypes.map((type) =>
+        toClassificationSubject(englishSampleLabels.typeLabel(type.id), type),
+      ),
+      toClassificationSubject(
+        englishSampleLabels.natureLabel(classification.natureOfSample.id),
+        classification.natureOfSample,
+      ),
       ...(core.extensions?.geology?.mineralogy ?? []).map(
         ({ id, mindatId, notation }) => ({
           subject: mineralClassificationText({ strunzId: id, mindatId }),
@@ -105,24 +122,11 @@ export function toDataCiteSample(
         alternateIdentifierType: "UUID",
       },
     ],
-    relatedIdentifiers: [
-      ...(core.relations ?? []).map((relation) => ({
-        relatedIdentifier: relation.targetIdentifier.value,
-        relatedIdentifierType: relation.targetIdentifier.identifierType,
-        relationType: relation.relationType,
-        resourceTypeGeneral: OUTSIDE_DATACITE_RESOURCE_TYPES.has(
-          relation.targetResourceType,
-        )
-          ? "Other"
-          : relation.targetResourceType,
-      })),
-      ...children.map(({ igsn }) => ({
-        relatedIdentifier: igsn,
-        relatedIdentifierType: toParentIdentifierType(igsn),
-        relationType: coreRelationType.toCore("is_source_of"),
-        resourceTypeGeneral: coreTargetResourceType.toCore("physical_object"),
-      })),
-    ],
+    relatedIdentifiers: toDataCiteRelatedIdentifiers(
+      core.relations,
+      children,
+      registryDois,
+    ),
     sizes: [
       ...toSize(physicalDescription?.mass),
       ...toSize(physicalDescription?.volume),
@@ -139,10 +143,7 @@ export function toDataCiteSample(
       core.rightsAndAccess.sensitiveLocation,
     ),
     fundingReferences: toDataCiteFundingReferences(production.projects),
-    descriptions: [
-      ...toDescription(production.samplingPurpose, "Abstract"),
-      ...toDescription(physicalDescription?.openPhysicalDescription, "Other"),
-    ],
+    descriptions: toDataCiteDescriptions(core),
     schemaVersion: DATACITE_SCHEMA_VERSION,
   };
 }

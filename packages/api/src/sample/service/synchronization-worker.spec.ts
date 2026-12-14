@@ -12,6 +12,7 @@ import { publishableSample } from "../../tests/sample-fixtures.ts";
 import { savepointTransactions } from "../../tests/savepoint-transactions.ts";
 import {
   dataCiteEventsOf,
+  doiOf,
   doiUrlOf,
   STUB_DATACITE_CONFIG,
   stubDataCite,
@@ -281,7 +282,7 @@ describe("drainSynchronizationQueue", () => {
           url: doiUrlOf(parent.igsn),
           relatedIdentifiers: [
             expect.objectContaining({
-              relatedIdentifier: childIgsn,
+              relatedIdentifier: doiOf(childIgsn),
               relationType: "IsSourceOf",
             }),
           ],
