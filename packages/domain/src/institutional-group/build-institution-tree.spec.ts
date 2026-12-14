@@ -10,6 +10,8 @@ describe("buildInstitutionTree", () => {
       ror: OMP_ORGANIZATION,
       osus: [
         { code: "OMP", laboratories: ["UMR5110"] },
+        { code: "OSU-Réunion", laboratories: ["UMR228"] },
+        { code: "STAMAR", laboratories: ["UMR8176"] },
         { code: null, laboratories: ["USR3278"] },
       ],
     });

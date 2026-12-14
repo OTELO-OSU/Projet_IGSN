@@ -6,11 +6,11 @@ describe("institutionLaboratoryCodes", () => {
   it("should resolve an organization to every laboratory of that organisme", () => {
     expect(
       institutionLaboratoryCodes(`organization:${OMP_ORGANIZATION}`),
-    ).toEqual(["UMR5110", "USR3278"]);
+    ).toEqual(["UMR5110", "USR3278", "UMR228", "UMR8176"]);
   });
 
   it.each([
-    ["osu:02en5vm52/OSU-Externe", ["FR636", "UMR7159"]],
+    ["osu:02en5vm52/OSU-Externe", ["FR636"]],
     ["osu:05f82e368/OSU-Externe", ["FR636"]],
   ])(
     "should resolve %s to its laboratories of that organisme alone",

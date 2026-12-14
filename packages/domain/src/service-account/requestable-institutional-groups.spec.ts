@@ -22,12 +22,21 @@ describe("requestableInstitutionalGroups", () => {
       managed: { ...NO_MANAGED_GROUPS, organizations: [BRGM] },
       expected: {
         organizations: [BRGM],
-        osus: ["OSUC"],
+        osus: ["OREME", "OSUC"],
         laboratories: [
           "UAR3116",
+          "UAR3282",
+          "UMR183",
+          "UMR5151",
+          "UMR5175",
+          "UMR5243",
+          "UMR5299",
+          "UMR5554",
           OWN_LABORATORY,
           "UMR7327",
           "UMR7328",
+          "UMR9000",
+          "UMR9190",
           "UPR4301",
         ],
       },
@@ -38,7 +47,14 @@ describe("requestableInstitutionalGroups", () => {
       expected: {
         organizations: [],
         osus: ["OSUNA"],
-        laboratories: ["UAR3281", "UMR6112", OWN_LABORATORY],
+        laboratories: [
+          "EA4630",
+          "UAR3281",
+          "UMR6112",
+          "UMR6457",
+          OWN_LABORATORY,
+          "UR2160",
+        ],
       },
     },
     {
