@@ -9,6 +9,8 @@ allowBuilds:
 overrides:
   exceljs>uuid: ^14.0.1
   exceljs>tmp: ^0.2.5
+  exceljs>unzipper: ^0.12.5
+  cross-spawn@<7.1.1: ^7.1.2
   zod: ^4.6.7
   body-parser: ^2.4.0
 
