@@ -1,3 +1,5 @@
+import { findLaboratory } from "./find-laboratory.ts";
+import { laboratoryCodeOf } from "./laboratory-code-of.ts";
 import { LABORATORIES } from "./laboratory.ts";
 
 const ids = LABORATORIES.map(({ id }) => id);
@@ -41,5 +43,19 @@ describe("LABORATORIES", () => {
     });
 
     expect(looping).toEqual([]);
+  });
+
+  it("should attach every laboratory to an organisme, or it is never offered", () => {
+    expect(
+      LABORATORIES.filter(
+        ({ organizationRors }) => organizationRors.length === 0,
+      ),
+    ).toEqual([]);
+  });
+
+  it("should resolve UMR6554 to LETG, the IDEES Caen site keeping its stored id", () => {
+    expect(findLaboratory("UMR6554")?.id).toBe("199612340K");
+    expect(laboratoryCodeOf("local:UMR6554")).toBe("UMR6554-CAEN");
+    expect(findLaboratory("UMR6554-CAEN")?.replacedBy).toBe("200812294H");
   });
 });

@@ -31,7 +31,13 @@ const ORGANIZATION = "04vfs2w97";
 const OSU = "OTELo";
 const LABORATORY = "UMR7358";
 const OUT_OF_REACH_LABORATORY = "UMR7154";
-const OSU_LABORATORIES = ["UAR3562", "UMR7358", "UMR7359", "UMR7360"];
+const OSU_LABORATORIES = [
+  "UAR3562",
+  "UMR1120",
+  "UMR7358",
+  "UMR7359",
+  "UMR7360",
+];
 const GROUP = {
   id: "01890a5d-ac96-774b-81b9-b302099a9001",
   name: "OZCAR-RI 1b9",
