@@ -7,6 +7,7 @@ import type { Context } from "hono";
 import { toListSamplesQuery } from "@projet-igsn/domain/sample/core/core-list-samples-query";
 import { toCoreSample } from "@projet-igsn/domain/sample/core/to-core-sample";
 import { DATACITE_MEDIA_TYPE } from "@projet-igsn/domain/sample/datacite/datacite-schema";
+import { registryIgsnsOf } from "@projet-igsn/domain/sample/datacite/to-datacite-related-identifiers";
 import { toDataCiteSample } from "@projet-igsn/domain/sample/datacite/to-datacite-sample";
 import { ISAMPLES_MEDIA_TYPE } from "@projet-igsn/domain/sample/isamples/isamples-schema";
 import { toISamplesSample } from "@projet-igsn/domain/sample/isamples/to-isamples-sample";
@@ -79,14 +80,21 @@ export function registerServiceReadRoutes(
       );
       const meta = { total };
       switch (format) {
-        case DATACITE_MEDIA_TYPE:
-          return c.json(
-            { data: records.map((record) => toDataCiteSample(record)), meta },
-            200,
-            {
-              "content-type": format,
-            },
+        case DATACITE_MEDIA_TYPE: {
+          const registryDois = await samples.findRegistryDois(
+            records.flatMap((record) => registryIgsnsOf(record.relations)),
           );
+          return c.json(
+            {
+              data: records.map((record) =>
+                toDataCiteSample(record, [], registryDois),
+              ),
+              meta,
+            },
+            200,
+            { "content-type": format },
+          );
+        }
         case ISAMPLES_MEDIA_TYPE:
           return c.json({ data: records.map(toISamplesSample), meta }, 200, {
             "content-type": format,
@@ -111,9 +119,15 @@ export function registerServiceReadRoutes(
       const core = toCoreSample(readable(c, sample), frontendUrl);
       switch (format) {
         case DATACITE_MEDIA_TYPE:
-          return c.json(toDataCiteSample(core), 200, {
-            "content-type": format,
-          });
+          return c.json(
+            toDataCiteSample(
+              core,
+              [],
+              await samples.findRegistryDois(registryIgsnsOf(core.relations)),
+            ),
+            200,
+            { "content-type": format },
+          );
         case ISAMPLES_MEDIA_TYPE:
           return c.json(toISamplesSample(core), 200, {
             "content-type": format,

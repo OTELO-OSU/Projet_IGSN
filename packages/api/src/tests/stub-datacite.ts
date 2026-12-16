@@ -47,8 +47,11 @@ export const relationPutsOf = (
     ];
   });
 
+export const doiOf = (igsn: string | null) =>
+  `${STUB_DATACITE_CONFIG.prefix}/${igsn}`;
+
 export const doiUrlOf = (igsn: string | null) =>
-  `${STUB_DATACITE_CONFIG.host}/dois/${STUB_DATACITE_CONFIG.prefix}/${igsn}`;
+  `${STUB_DATACITE_CONFIG.host}/dois/${doiOf(igsn)}`;
 
 export const registerDois = (db: Kysely<DB>, ids: string[]) =>
   db

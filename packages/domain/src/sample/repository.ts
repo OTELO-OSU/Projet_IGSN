@@ -4,6 +4,7 @@ import type { UserSampleRole } from "../user-sample/model.ts";
 import type { User } from "../user/model.ts";
 import type { ModerationScope } from "../user/moderation-scope.ts";
 import type { CreateSampleAttachment } from "./attachment/repository.ts";
+import type { RegistryDois } from "./datacite/to-datacite-related-identifiers.ts";
 import type { SampleEditLock } from "./edit-lock.ts";
 import type { ExportSamplesRequest } from "./export/export-validator.ts";
 import type { SampleLineage } from "./lineage/model.ts";
@@ -102,6 +103,7 @@ export type SampleRepository = {
   ): Promise<{ sample: Sample; role: UserSampleRole | null } | null>;
   getPublicByIgsn(igsn: string): Promise<Sample | null>;
   listPublishedByIgsns(igsns: string[]): Promise<ReadonlyMap<string, Sample>>;
+  findRegistryDois(igsns: readonly string[]): Promise<RegistryDois>;
   listSeriesLinkCandidates(
     ids: string[],
     userId: string | null,

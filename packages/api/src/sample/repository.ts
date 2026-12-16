@@ -15,6 +15,7 @@ import {
   findDuplicateSamples,
   findDuplicateSamplesOfEach,
 } from "./service/find-duplicate-samples.ts";
+import { findRegistryDois } from "./service/find-registry-dois.ts";
 import { getEditLock } from "./service/get-edit-lock.ts";
 import { getPublicSampleByIgsn } from "./service/get-public-sample-by-igsn.ts";
 import { getSampleById } from "./service/get-sample-by-id.ts";
@@ -81,6 +82,7 @@ export function createSampleRepository(
     get: tx(getSample),
     getPublicByIgsn: tx(getPublicSampleByIgsn),
     listPublishedByIgsns: tx(listPublishedSamplesByIgsns),
+    findRegistryDois: tx(findRegistryDois),
     listSeriesLinkCandidates: tx(listSeriesLinkCandidates),
     listPublicSeriesLinkCandidatesByIgsns: tx(
       listPublicSeriesLinkCandidatesByIgsns,

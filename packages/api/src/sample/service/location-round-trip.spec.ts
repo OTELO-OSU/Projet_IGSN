@@ -535,12 +535,15 @@ describe("a child sample's location", () => {
   );
 
   pgTest(
-    "should leave a descendant that cleared its inherited location without one",
+    "should leave a descendant whose material refuses a location without one",
     async ({ db }) => {
       const parent = await insertParent(db, { ...base, location: paris });
       const sample = await insertParent(db, { ...base, location: lyon });
       const child = await insertSample(db, { ...base, parentIds: [sample.id] });
-      await updateSample(db, child.id, base);
+      await updateSample(db, child.id, {
+        ...base,
+        material: "rock_and_sediment.synthetic_rock_mineral",
+      });
       await updateSample(db, sample.id, {
         ...base,
         location: lyon,
@@ -593,6 +596,93 @@ describe("a child sample's location", () => {
       });
       expect(child.location).toBeNull();
       expect(await countLocations(db)).toBe(0);
+    },
+  );
+
+  const synchronizationOf = async (db: Transactional<DB>, id: string) =>
+    (
+      await db
+        .selectFrom("sample")
+        .select("synchronization_status")
+        .where("id", "=", id)
+        .executeTakeFirstOrThrow()
+    ).synchronization_status;
+
+  pgTest(
+    "should keep a sub-sample's inherited location when an edit carries none, as a /service PUT built without it or an emptied bulk-edit cell does",
+    async ({ db }) => {
+      const parent = await insertParent(db, { ...base, location: paris });
+      const child = await insertSample(db, { ...base, parentIds: [parent.id] });
+      await updateSample(db, child.id, base);
+      expect(await locationIdOf(db, child.id)).toBe(
+        await locationIdOf(db, parent.id),
+      );
+    },
+  );
+
+  pgTest(
+    "should give a sub-sample that lost its inherited location its parent's back on its next edit",
+    async ({ db }) => {
+      const parent = await insertParent(db, { ...base, location: paris });
+      const child = await insertSample(db, { ...base, parentIds: [parent.id] });
+      await db
+        .updateTable("sample")
+        .set({ location_id: null })
+        .where("id", "=", child.id)
+        .execute();
+      await updateSample(db, child.id, base);
+      expect(await locationIdOf(db, child.id)).toBe(
+        await locationIdOf(db, parent.id),
+      );
+    },
+  );
+
+  pgTest(
+    "should hand a location given only now to a placeless parent down to its sub-samples, queueing the published ones for DataCite",
+    async ({ db }) => {
+      // Arrange
+      const parent = await insertParent(db, base);
+      const child = await insertParent(db, { ...base, parentIds: [parent.id] });
+      const grandChild = await insertParent(db, {
+        ...base,
+        parentIds: [child.id],
+      });
+      // Act
+      await updateSample(db, parent.id, { ...base, location: paris });
+      // Assert
+      const located = await locationIdOf(db, parent.id);
+      expect({
+        child: await locationIdOf(db, child.id),
+        grandChild: await locationIdOf(db, grandChild.id),
+        childSync: await synchronizationOf(db, child.id),
+        grandChildSync: await synchronizationOf(db, grandChild.id),
+      }).toEqual({
+        child: located,
+        grandChild: located,
+        childSync: "pending",
+        grandChildSync: "pending",
+      });
+    },
+  );
+
+  pgTest.for([
+    { rule: "moves", location: lyon, expected: "pending" },
+    { rule: "is saved unchanged", location: paris, expected: null },
+  ])(
+    "should queue the sub-samples sharing the parent's location for DataCite only when it $rule",
+    async ({ location, expected }, { db }) => {
+      // Arrange
+      const parent = await insertParent(db, { ...base, location: paris });
+      const child = await insertParent(db, { ...base, parentIds: [parent.id] });
+      await db
+        .updateTable("sample")
+        .set({ synchronization_status: null })
+        .where("id", "=", child.id)
+        .execute();
+      // Act
+      await updateSample(db, parent.id, { ...base, location });
+      // Assert
+      expect(await synchronizationOf(db, child.id)).toBe(expected);
     },
   );
 });

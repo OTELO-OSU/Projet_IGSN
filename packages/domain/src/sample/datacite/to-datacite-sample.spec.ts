@@ -27,7 +27,8 @@ const PROJECTED_CORE_PATHS = [
   "identification.doi",
   "identification.landingPage",
   "identification.titles",
-  "classification.materialCategories",
+  "classification.natureOfSample",
+  "classification.sampleObjectTypes",
   "classification.contextCategories",
   "responsibility.agent",
   "responsibility.roles",
@@ -37,7 +38,9 @@ const PROJECTED_CORE_PATHS = [
   "publication.publicationYear",
   "production.collection_date_start",
   "production.collection_date_end",
-  "production.samplingPurpose",
+  "production.collectionMethod",
+  "production.collectionMethodDescription",
+  "production.processSteps",
   "production.projects",
   "production.location",
   "physicalDescription.openPhysicalDescription",
@@ -57,14 +60,11 @@ const DROPPED_CORE_PATHS = [
   "record.updatedAt",
   "record.metadataVersion",
   "identification.localName",
-  "classification.natureOfSample",
-  "classification.sampleObjectTypes",
+  "classification.materialCategories",
   "production.collectionDatePrecision",
   "production.collectionDateTimeZone",
-  "production.collectionMethod",
-  "production.collectionMethodDescription",
+  "production.samplingPurpose",
   "production.samplingSite_name",
-  "production.processSteps",
   "physicalDescription.orientation",
   "relations.targetURI",
   "relations.targetTitles",
@@ -123,14 +123,14 @@ describe("a Core record mapped to DataCite", () => {
     ).toEqual([
       { name: IN2P3_NAME, contributorType: "RightsHolder" },
       { name: INC_NAME, contributorType: "RightsHolder" },
-      { name: "Inge Lehmann", contributorType: "DataCollector" },
-      { name: "Alfred Wegener", contributorType: "ProjectLeader" },
+      { name: "Lehmann, Inge", contributorType: "DataCollector" },
+      { name: "Wegener, Alfred", contributorType: "ProjectLeader" },
       { name: ORGANIZATION_NAME, contributorType: "HostingInstitution" },
-      { name: "Ada Lovelace", contributorType: "Researcher" },
-      { name: "Grace Hopper", contributorType: "ProjectMember" },
-      { name: "Emmy Noether", contributorType: "Researcher" },
-      { name: "Katherine Johnson", contributorType: "DataManager" },
-      { name: "Lise Meitner", contributorType: "ProjectManager" },
+      { name: "Lovelace, Ada", contributorType: "Researcher" },
+      { name: "Hopper, Grace", contributorType: "ProjectMember" },
+      { name: "Noether, Emmy", contributorType: "Researcher" },
+      { name: "Johnson, Katherine", contributorType: "DataManager" },
+      { name: "Meitner, Lise", contributorType: "ProjectManager" },
     ]);
   });
 
@@ -141,7 +141,9 @@ describe("a Core record mapped to DataCite", () => {
       titles: [{ title: "Granite outcrop block" }],
       creators: [
         {
-          name: "Marie Curie",
+          name: "Curie, Marie",
+          givenName: "Marie",
+          familyName: "Curie",
           nameType: "Personal",
           affiliation: [
             ORGANIZATION_AFFILIATION,
@@ -176,12 +178,16 @@ describe("a Core record mapped to DataCite", () => {
           contributorType: "RightsHolder",
         },
         {
-          name: "Inge Lehmann",
+          name: "Lehmann, Inge",
+          givenName: "Inge",
+          familyName: "Lehmann",
           nameType: "Personal",
           contributorType: "DataCollector",
         },
         {
-          name: "Alfred Wegener",
+          name: "Wegener, Alfred",
+          givenName: "Alfred",
+          familyName: "Wegener",
           nameType: "Personal",
           contributorType: "ProjectLeader",
         },
@@ -200,7 +206,10 @@ describe("a Core record mapped to DataCite", () => {
       ],
       publisher: PUBLISHER,
       publicationYear: 2024,
-      types: { resourceType: "rock", resourceTypeGeneral: "PhysicalObject" },
+      types: {
+        resourceType: "Core Section, Hand sample",
+        resourceTypeGeneral: "PhysicalObject",
+      },
       subjects: [
         {
           subject: "granite",
@@ -232,6 +241,18 @@ describe("a Core record mapped to DataCite", () => {
           subjectScheme: "otelo:scientificContext",
           schemeUri: "urn:otelo:vocabulary:scientificContext",
         },
+        {
+          subject: "Core Section",
+          subjectScheme: "otelo:sample-type",
+          schemeUri: "urn:otelo:vocabulary:sample-type",
+          classificationCode: "core.section",
+        },
+        {
+          subject: "Hand sample",
+          subjectScheme: "otelo:nature-of-sample",
+          schemeUri: "urn:otelo:vocabulary:nature-of-sample",
+          classificationCode: "hand_sample",
+        },
       ],
       dates: [
         { date: "2024-06-02T10:00:00.000Z", dateType: "Created" },
@@ -248,7 +269,7 @@ describe("a Core record mapped to DataCite", () => {
       ],
       relatedIdentifiers: [
         {
-          relatedIdentifier: "https://doi.org/10.1234/granites-of-lorraine",
+          relatedIdentifier: "10.1234/granites-of-lorraine",
           relatedIdentifierType: "DOI",
           relationType: "IsCitedBy",
           resourceTypeGeneral: "JournalArticle",
@@ -278,6 +299,16 @@ describe("a Core record mapped to DataCite", () => {
       ],
       descriptions: [
         {
+          description:
+            "Core Section, Hand sample of Granite, collected at Nancy quarry between 2024-06-01T08:30 and 2024-06-01T11:00, within the GEOLOR programme.",
+          descriptionType: "Abstract",
+        },
+        {
+          description:
+            "Collection method: BoxCorer. Box corer on the port side",
+          descriptionType: "Methods",
+        },
+        {
           description: "Coarse grained and slightly weathered",
           descriptionType: "Other",
         },
@@ -293,7 +324,9 @@ describe("a Core record mapped to DataCite", () => {
       titles: [{ title: "Synthetic basaltic glass" }],
       creators: [
         {
-          name: "Rosalind Franklin",
+          name: "Franklin, Rosalind",
+          givenName: "Rosalind",
+          familyName: "Franklin",
           nameType: "Personal",
           affiliation: [
             ORGANIZATION_AFFILIATION,
@@ -303,12 +336,16 @@ describe("a Core record mapped to DataCite", () => {
       ],
       contributors: [
         {
-          name: "Rosalind Franklin",
+          name: "Franklin, Rosalind",
+          givenName: "Rosalind",
+          familyName: "Franklin",
           nameType: "Personal",
           contributorType: "DataCollector",
         },
         {
-          name: "Rosalind Franklin",
+          name: "Franklin, Rosalind",
+          givenName: "Rosalind",
+          familyName: "Franklin",
           nameType: "Personal",
           affiliation: [ORGANIZATION_AFFILIATION],
           contributorType: "Researcher",
@@ -317,7 +354,7 @@ describe("a Core record mapped to DataCite", () => {
       publisher: PUBLISHER,
       publicationYear: 2025,
       types: {
-        resourceType: "synthetic_rock_mineral",
+        resourceType: "Individual sample, Multiple sample",
         resourceTypeGeneral: "PhysicalObject",
       },
       subjects: [
@@ -330,6 +367,18 @@ describe("a Core record mapped to DataCite", () => {
           subject: "research_project_sample",
           subjectScheme: "otelo:scientificContext",
           schemeUri: "urn:otelo:vocabulary:scientificContext",
+        },
+        {
+          subject: "Individual sample",
+          subjectScheme: "otelo:sample-type",
+          schemeUri: "urn:otelo:vocabulary:sample-type",
+          classificationCode: "individual_sample",
+        },
+        {
+          subject: "Multiple sample",
+          subjectScheme: "otelo:nature-of-sample",
+          schemeUri: "urn:otelo:vocabulary:nature-of-sample",
+          classificationCode: "multiple_sample",
         },
       ],
       dates: [
@@ -350,7 +399,18 @@ describe("a Core record mapped to DataCite", () => {
       rightsList: RIGHTS_LIST,
       geoLocations: [],
       fundingReferences: [],
-      descriptions: [],
+      descriptions: [
+        {
+          description:
+            "Individual sample, Multiple sample of Synthetic rock / mineral, collected on 2025-01-12.",
+          descriptionType: "Abstract",
+        },
+        {
+          description:
+            "Synthesis between 2025-01-10 and 2025-01-12. Piston cylinder run held at 2 GPa",
+          descriptionType: "Methods",
+        },
+      ],
       schemaVersion: SCHEMA_VERSION,
     });
   });
@@ -521,11 +581,14 @@ describe("the related identifiers of a DataCite record", () => {
     },
   );
 
-  it("should list each child sample as IsSourceOf after the sample's own relations", () => {
+  it("should list each child sample as IsSourceOf after the sample's own relations, by its DOI", () => {
     // Arrange
     const children = [
-      { igsn: "ABCDEFGHJKMNPQRS0123456789" },
-      { igsn: "CNRS1234567890" },
+      {
+        igsn: "ABCDEFGHJKMNPQRS0123456789",
+        doi: "10.5072/ABCDEFGHJKMNPQRS0123456789",
+      },
+      { igsn: "CNRS1234567890", doi: null },
     ];
     // Act
     const { relatedIdentifiers } = toDataCiteSample(
@@ -536,7 +599,7 @@ describe("the related identifiers of a DataCite record", () => {
     expect(relatedIdentifiers).toEqual([
       ...toDataCiteSample(core(RESEARCH_PROJECT_SAMPLE)).relatedIdentifiers,
       {
-        relatedIdentifier: "ABCDEFGHJKMNPQRS0123456789",
+        relatedIdentifier: "10.5072/ABCDEFGHJKMNPQRS0123456789",
         relatedIdentifierType: "DOI",
         relationType: "IsSourceOf",
         resourceTypeGeneral: "PhysicalObject",
@@ -548,6 +611,164 @@ describe("the related identifiers of a DataCite record", () => {
         resourceTypeGeneral: "PhysicalObject",
       },
     ]);
+  });
+
+  it("should name a parent of this registry by the DOI it was registered under, never by its bare IGSN", () => {
+    // Arrange
+    const registryDois = new Map([
+      ["0123456789ABCDEFGHJKMNPQRS", "10.82249/0123456789ABCDEFGHJKMNPQRS"],
+    ]);
+    // Act
+    const { relatedIdentifiers } = toDataCiteSample(
+      core(RESEARCH_PROJECT_SAMPLE),
+      [],
+      registryDois,
+    );
+    // Assert
+    expect(relatedIdentifiers).toContainEqual({
+      relatedIdentifier: "10.82249/0123456789ABCDEFGHJKMNPQRS",
+      relatedIdentifierType: "DOI",
+      relationType: "IsDerivedFrom",
+      resourceTypeGeneral: "PhysicalObject",
+    });
+  });
+
+  it("should name a legacy parent registered at DataCite by its DOI rather than its handle-era IGSN", () => {
+    const record = core(RESEARCH_PROJECT_SAMPLE);
+    const relations = (record.relations ?? []).map((relation) =>
+      relation.relationType === "IsDerivedFrom"
+        ? {
+            ...relation,
+            targetIdentifier: {
+              value: "TOAE0000000344",
+              identifierType: "IGSN" as const,
+            },
+          }
+        : relation,
+    );
+
+    expect(
+      toDataCiteSample(
+        { ...record, relations },
+        [],
+        new Map([["TOAE0000000344", "10.57977/TOAE0000000344"]]),
+      ).relatedIdentifiers,
+    ).toContainEqual({
+      relatedIdentifier: "10.57977/TOAE0000000344",
+      relatedIdentifierType: "DOI",
+      relationType: "IsDerivedFrom",
+      resourceTypeGeneral: "PhysicalObject",
+    });
+  });
+
+  it.each([
+    "https://doi.org/10.1234/granites-of-lorraine",
+    "http://dx.doi.org/10.1234/granites-of-lorraine",
+    "doi:10.1234/granites-of-lorraine",
+  ])("should send the DOI written %s as its bare name", (value) => {
+    const record = core(RESEARCH_PROJECT_SAMPLE);
+    const relations = (record.relations ?? []).map((relation) =>
+      relation.relationType === "IsCitedBy"
+        ? {
+            ...relation,
+            targetIdentifier: { value, identifierType: "DOI" as const },
+          }
+        : relation,
+    );
+
+    expect(
+      toDataCiteSample({ ...record, relations }).relatedIdentifiers[0]
+        ?.relatedIdentifier,
+    ).toBe("10.1234/granites-of-lorraine");
+  });
+});
+
+describe("the creators of a DataCite record", () => {
+  const withoutRoles = (...roles: string[]) => {
+    const record = core(RESEARCH_PROJECT_SAMPLE);
+    return {
+      ...record,
+      responsibility: record.responsibility.filter(
+        ({ roles: [role] }) => role == null || !roles.includes(role),
+      ),
+    };
+  };
+
+  it("should credit the collector when the Core names no Creator", () => {
+    expect(
+      toDataCiteSample(withoutRoles("Creator")).creators.map(
+        ({ name }) => name,
+      ),
+    ).toEqual(["Lehmann, Inge"]);
+  });
+
+  it("should credit the registrant organization when the Core names neither a Creator nor a collector", () => {
+    expect(
+      toDataCiteSample(withoutRoles("Creator", "Collector")).creators,
+    ).toEqual([
+      {
+        name: "OTELo",
+        nameType: "Organizational",
+        nameIdentifiers: [
+          {
+            nameIdentifier: "https://ror.org/02cyw3861",
+            nameIdentifierScheme: "ROR",
+            schemeUri: "https://ror.org",
+          },
+        ],
+      },
+    ]);
+  });
+});
+
+describe("the resource type and descriptions of a DataCite record", () => {
+  it("should fall back on Material sample when neither the sample type nor the nature applies", () => {
+    const record = core(RESEARCH_PROJECT_SAMPLE);
+
+    expect(
+      toDataCiteSample({
+        ...record,
+        classification: {
+          ...record.classification,
+          natureOfSample: {
+            ...record.classification.natureOfSample,
+            id: "inapplicable",
+          },
+          sampleObjectTypes: record.classification.sampleObjectTypes.map(
+            (type) => ({ ...type, id: "inapplicable" }),
+          ),
+        },
+      }).types.resourceType,
+    ).toBe("Material sample");
+  });
+
+  it("should keep a free-text geological context whole, its dots included", () => {
+    expect(
+      toDataCiteSample(
+        core({
+          ...RESEARCH_PROJECT_SAMPLE,
+          geologicalContextDescription: "Hercynian basement. Upper unit",
+        }),
+      ).subjects,
+    ).toContainEqual({
+      subject: "Hercynian basement. Upper unit",
+      subjectScheme: "otelo:geologicalContext",
+      schemeUri: "urn:otelo:vocabulary:geologicalContext",
+    });
+  });
+
+  it("should always carry an Abstract, from the object and material alone when nothing else is known", () => {
+    const record = core(RESEARCH_PROJECT_SAMPLE);
+
+    expect(
+      toDataCiteSample({
+        ...record,
+        production: { processSteps: undefined },
+      }).descriptions,
+    ).toContainEqual({
+      description: "Core Section, Hand sample of Granite.",
+      descriptionType: "Abstract",
+    });
   });
 });
 

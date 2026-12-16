@@ -67,10 +67,21 @@ const affiliationSchema = z.object({
 });
 
 const agentShape = {
-  name: z.string().meta({ description: "Full name of the agent." }),
+  name: z.string().meta({
+    description:
+      "Full name of the agent, family name first for a person (Family, Given).",
+  }),
   nameType: z.enum(["Personal", "Organizational"]).meta({
     description: "Whether the agent is a person or an organization.",
   }),
+  givenName: z
+    .string()
+    .meta({ description: "Given name of a person, absent when unknown." })
+    .optional(),
+  familyName: z
+    .string()
+    .meta({ description: "Family name of a person, absent when unknown." })
+    .optional(),
   nameIdentifiers: z
     .array(nameIdentifierSchema)
     .meta({
@@ -192,10 +203,10 @@ export const dataCiteSampleSchema = z
       .meta({ description: "Year the sample was published." }),
     types: z
       .object({
-        resourceType: z
-          .string()
-          .meta({ description: "Head material of the sample." })
-          .optional(),
+        resourceType: z.string().meta({
+          description:
+            "Kind of object, its sample type then its nature, Material sample when neither applies.",
+        }),
         resourceTypeGeneral: z.literal(RESOURCE_TYPE_GENERAL).meta({
           description: "Kind of resource, always a physical object.",
         }),
@@ -221,14 +232,14 @@ export const dataCiteSampleSchema = z
             .string()
             .meta({
               description:
-                "Strunz code of a Strunz-Mindat entry, the mineral's own when a mineral is set.",
+                "Our code of a sample type or nature entry; the Strunz code of a Strunz-Mindat entry, the mineral's own when a mineral is set.",
             })
             .optional(),
         }),
       )
       .meta({
         description:
-          "Scientific context of the sample, then its Strunz-Mindat (2026) classifications.",
+          "Scientific context of the sample, its sample type and nature, then its Strunz-Mindat (2026) classifications.",
       }),
     dates: z
       .array(
@@ -261,9 +272,10 @@ export const dataCiteSampleSchema = z
     relatedIdentifiers: z
       .array(
         z.object({
-          relatedIdentifier: z
-            .string()
-            .meta({ description: "Identifier of the related resource." }),
+          relatedIdentifier: z.string().meta({
+            description:
+              "Identifier of the related resource, the bare DOI name (10.xxxx/suffix) for a DOI, a sample of this registry included.",
+          }),
           relatedIdentifierType: coreIdentifierType.schema.meta({
             description: "Kind of identifier the value is written as.",
           }),
@@ -306,11 +318,14 @@ export const dataCiteSampleSchema = z
         z.object({
           description: z.string().meta({ description: "The text itself." }),
           descriptionType: z
-            .enum(["Abstract", "Other"])
+            .enum(["Abstract", "Methods", "Other"])
             .meta({ description: "What the text describes." }),
         }),
       )
-      .meta({ description: "Free-text descriptions of the sample." }),
+      .meta({
+        description:
+          "Generated summary of the sample, how it was collected and prepared, then its free-text physical description.",
+      }),
     schemaVersion: z.literal(DATACITE_SCHEMA_VERSION).meta({
       description: "DataCite metadata kernel the record follows.",
     }),

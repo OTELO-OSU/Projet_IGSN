@@ -108,6 +108,11 @@ export const childIgsnOf = (relation: CoreRelation): string | null =>
 export const seriesIgsnOf = (relation: CoreRelation): string | null =>
   relatedIgsnOf(relation, SERIES_RELATION_TYPE);
 
+// The IGSN of a parent, series member or series a relation points at, for a
+// relation naming a sample of this registry.
+export const registryIgsnOf = (relation: CoreRelation): string | null =>
+  parentIgsnOf(relation) ?? childIgsnOf(relation) ?? seriesIgsnOf(relation);
+
 export const toParentIdentifierType = (igsn: string): string =>
   isLegacyIgsn(igsn) ? "IGSN" : "DOI";
 
