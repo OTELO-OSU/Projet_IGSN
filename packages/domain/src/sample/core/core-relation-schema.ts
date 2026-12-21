@@ -108,8 +108,43 @@ export const childIgsnOf = (relation: CoreRelation): string | null =>
 export const seriesIgsnOf = (relation: CoreRelation): string | null =>
   relatedIgsnOf(relation, SERIES_RELATION_TYPE);
 
+// The IGSN of a parent, series member or series a relation points at, for a
+// relation naming a sample of this registry.
+export const registryIgsnOf = (relation: CoreRelation): string | null =>
+  parentIgsnOf(relation) ?? childIgsnOf(relation) ?? seriesIgsnOf(relation);
+
 export const toParentIdentifierType = (igsn: string): string =>
   isLegacyIgsn(igsn) ? "IGSN" : "DOI";
+
+// Every legacy IGSN was registered as a handle under prefix 10273 by the old
+// registry; its DataCite record has always named it as IsIdenticalTo.
+const LEGACY_IGSN_HANDLE_PREFIX = "10273";
+
+const IDENTICAL_RELATION_TYPE = coreRelationType.toCore("is_identical_to");
+
+export const legacyIgsnHandle = (igsn: string | null): string | null =>
+  igsn != null && isLegacyIgsn(igsn)
+    ? `${LEGACY_IGSN_HANDLE_PREFIX}/${igsn}`
+    : null;
+
+export const isLegacyHandleRelation = (
+  relation: Pick<CoreRelation, "relationType" | "targetIdentifier">,
+  igsn: string | null | undefined,
+): boolean => {
+  const handle = legacyIgsnHandle(igsn ?? null)?.toUpperCase();
+  if (handle == null || relation.relationType !== IDENTICAL_RELATION_TYPE) {
+    return false;
+  }
+  const value = relation.targetIdentifier.value.trim().toUpperCase();
+  return value === handle || value.endsWith(`/${handle}`);
+};
+
+// Derived from the IGSN and never stored, so no edit or /service PUT drops it.
+export const toLegacyHandleRelation = (handle: string): CoreRelation => ({
+  relationType: IDENTICAL_RELATION_TYPE,
+  targetIdentifier: { value: handle, identifierType: "IGSN" },
+  targetResourceType: coreTargetResourceType.toCore("physical_object"),
+});
 
 export const coreManualGroupSchema = z.strictObject({
   id: z.uuid().meta({

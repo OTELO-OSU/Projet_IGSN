@@ -11,6 +11,7 @@ import {
 import { orNull } from "./core-optional.ts";
 import {
   childIgsnOf,
+  isLegacyHandleRelation,
   parentIgsnOf,
   seriesIgsnOf,
 } from "./core-relation-schema.ts";
@@ -53,7 +54,9 @@ export function fromCoreSample(body: CoreSampleBody): ReversedCoreSample {
       children.push({ igsn: childIgsn, relationIndex: index });
     } else if (seriesIgsn != null) {
       series.push({ igsn: seriesIgsn, relationIndex: index });
-    } else {
+    } else if (
+      !isLegacyHandleRelation(relation, body.identification.sampleIdentifier)
+    ) {
       relations.push(fromCoreRelation(relation));
     }
   }

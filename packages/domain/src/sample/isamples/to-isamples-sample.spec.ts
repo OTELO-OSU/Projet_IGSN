@@ -232,7 +232,13 @@ describe("a Core record mapped to iSamples", () => {
         access_constraints: ["available"],
         responsibility: [],
       },
-      related_resource: [],
+      related_resource: [
+        {
+          label: "",
+          relationship: "IsIdenticalTo",
+          target: "10273/CNRS1234567890",
+        },
+      ],
     });
   });
 });

@@ -69,9 +69,10 @@ import { readSample } from "../tests/read-sample.ts";
 import { publishableSample } from "../tests/sample-fixtures.ts";
 import { seriesIdOf } from "../tests/series-id-of.ts";
 import {
+  doiOf,
   doiUrlOf,
-  relationPutsOf,
   registerDois,
+  relationPutsOf,
   STUB_DATACITE_CONFIG,
   stubDataCite,
 } from "../tests/stub-datacite.ts";
@@ -2655,7 +2656,7 @@ describe("a series of samples over /service", () => {
         status: 200,
         children: [second.id],
         duringRequest: [],
-        puts: [{ url: doiUrlOf(series.igsn), related: [second.igsn] }],
+        puts: [{ url: doiUrlOf(series.igsn), related: [doiOf(second.igsn)] }],
       });
     },
   );
@@ -2680,7 +2681,7 @@ describe("a series of samples over /service", () => {
         puts: relationPutsOf(fetchMock, "HasPart"),
       }).toEqual({
         status: 201,
-        puts: [{ url: doiUrlOf(series.igsn), related: [member.igsn] }],
+        puts: [{ url: doiUrlOf(series.igsn), related: [doiOf(member.igsn)] }],
       });
     },
   );

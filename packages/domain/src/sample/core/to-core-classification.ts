@@ -7,7 +7,7 @@ import type {
 import { materialPathSchema } from "../material/classification.ts";
 import { natureSchema } from "../nature.ts";
 import { sampleTypeSchema } from "../type/vocabulary.ts";
-import { toConcept } from "./concept.ts";
+import { toConcept, toFreeTextConcept } from "./concept.ts";
 import { optionalConcept } from "./core-optional.ts";
 
 export function toCoreClassification(sample: Sample): CoreClassification {
@@ -19,6 +19,8 @@ export function toCoreClassification(sample: Sample): CoreClassification {
     id: I | null | undefined,
     notation: N,
   ) => (id == null ? undefined : toConcept("scientificContext", id, notation));
+  const geologicalContext = sample.geologicalContextDescription;
+  const collectionContext = collection?.collectionContextDescription;
   const contextCategories: CoreContextCategory[] = [
     toConcept("material", material),
     optionalConcept("texture", sample.texture),
@@ -29,13 +31,18 @@ export function toCoreClassification(sample: Sample): CoreClassification {
       sample.physiographicEnvironment,
     ),
     optionalConcept("resource-type", sample.resourceType),
-    optionalConcept("geologicalContext", sample.geologicalContextDescription),
+    geologicalContext == null
+      ? undefined
+      : toFreeTextConcept("geologicalContext", geologicalContext),
     scientific(context?.provenanceStatus, "provenance-status"),
     scientific(collection?.collectionOrigin, "collection-origin"),
-    scientific(
-      collection?.collectionContextDescription,
-      "collection-context-description",
-    ),
+    collectionContext == null
+      ? undefined
+      : toFreeTextConcept(
+          "scientificContext",
+          collectionContext,
+          "collection-context-description",
+        ),
   ].filter((concept) => concept != null);
 
   return {

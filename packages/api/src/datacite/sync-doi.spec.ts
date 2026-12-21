@@ -4,6 +4,7 @@ import { RESEARCH_PROJECT_SAMPLE } from "@projet-igsn/domain/sample/core/core-sa
 import { HTTPException } from "hono/http-exception";
 import { afterEach, beforeEach, describe, expect, vi } from "vitest";
 
+import { getSampleById } from "../sample/service/get-sample-by-id.ts";
 import { insertSample } from "../sample/service/insert-sample.ts";
 import { publishSample } from "../sample/service/publish-sample.ts";
 import { pgTest } from "../tests/pg-test.ts";
@@ -166,6 +167,75 @@ describe("syncDoi", () => {
               relatedIdentifier,
           ),
       ).toEqual([igsn]);
+    },
+  );
+
+  pgTest(
+    "should name parent and child by the DOI each was registered under, never by a bare IGSN",
+    async ({ db }) => {
+      // Arrange
+      fetchMock.mockResolvedValue(new Response("{}", { status: 201 }));
+      const parent = await insertSample(db, publishableSample);
+      const { igsn: parentIgsn } = (await publishSample(db, parent.id))!;
+      const child = await insertSample(db, {
+        ...publishableSample,
+        parentIds: [parent.id],
+      });
+      const { igsn: childIgsn } = (await publishSample(db, child.id))!;
+      await db
+        .updateTable("sample")
+        .set({ doi_prefix: "10.82249" })
+        .where("id", "in", [parent.id, child.id])
+        .execute();
+      const relatedOf = async (id: string) => {
+        fetchMock.mockClear();
+        await syncDoi(CONFIG, db, await getSampleById(db, id));
+        const [, init] = fetchMock.mock.calls[0]!;
+        return JSON.parse(init.body).data.attributes.relatedIdentifiers;
+      };
+      // Act
+      const ofParent = await relatedOf(parent.id);
+      const ofChild = await relatedOf(child.id);
+      // Assert
+      expect(ofParent).toContainEqual({
+        relatedIdentifier: `10.82249/${childIgsn}`,
+        relatedIdentifierType: "DOI",
+        relationType: "IsSourceOf",
+        resourceTypeGeneral: "PhysicalObject",
+      });
+      expect(ofChild).toContainEqual({
+        relatedIdentifier: `10.82249/${parentIgsn}`,
+        relatedIdentifierType: "DOI",
+        relationType: "IsDerivedFrom",
+        resourceTypeGeneral: "PhysicalObject",
+      });
+    },
+  );
+
+  pgTest(
+    "should send a legacy record's IsIdenticalTo link to its 10273 handle, never stored",
+    async ({ db }) => {
+      // Arrange
+      fetchMock.mockResolvedValue(new Response("{}", { status: 201 }));
+      const legacy = await insertSample(db, publishableSample);
+      await publishSample(db, legacy.id);
+      await db
+        .updateTable("sample")
+        .set({ igsn: "TOAE0000000440", doi_prefix: "10.57977" })
+        .where("id", "=", legacy.id)
+        .execute();
+      // Act
+      await syncDoi(CONFIG, db, await getSampleById(db, legacy.id));
+      // Assert
+      const [, init] = fetchMock.mock.calls[0]!;
+      expect(JSON.parse(init.body).data.attributes.relatedIdentifiers).toEqual([
+        {
+          relatedIdentifier: "10273/TOAE0000000440",
+          relatedIdentifierType: "IGSN",
+          relationType: "IsIdenticalTo",
+          resourceTypeGeneral: "PhysicalObject",
+        },
+      ]);
     },
   );
 });

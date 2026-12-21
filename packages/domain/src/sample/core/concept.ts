@@ -7,7 +7,7 @@ export function conceptShape<S extends string>(scheme: S) {
   return {
     label: z.string().min(1).meta({
       description:
-        "Leaf segment of the id, ignored on input since the reverse mapping reads the id alone.",
+        "Leaf segment of the id, the whole text for a free-text concept, ignored on input since the reverse mapping reads the id alone.",
     }),
     schemeName: z.literal(`otelo:${scheme}`).meta({
       description: "OTELo vocabulary the id belongs to.",
@@ -59,4 +59,14 @@ export function toConcept<
     schemeURI: `urn:otelo:vocabulary:${scheme}`,
     notation: notation as N,
   };
+}
+
+// A free-text concept's id is the text itself: cutting it at its last dot, as a
+// dot path's leaf, would drop every sentence but the last.
+export function toFreeTextConcept<
+  S extends string,
+  I extends string,
+  N extends string | undefined = undefined,
+>(scheme: S, text: I, notation?: N): ReturnType<typeof toConcept<S, I, N>> {
+  return { ...toConcept(scheme, text, notation), label: text };
 }

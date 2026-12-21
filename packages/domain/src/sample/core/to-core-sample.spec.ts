@@ -293,6 +293,63 @@ describe("toCoreSample", () => {
     });
   });
 
+  it.each([
+    [
+      "CNRS1234567890",
+      [
+        {
+          relationType: "IsIdenticalTo",
+          targetIdentifier: {
+            value: "10273/CNRS1234567890",
+            identifierType: "IGSN",
+          },
+          targetResourceType: "PhysicalObject",
+        },
+      ],
+    ],
+    ["0123456789ABCDEFGHJKMNPQRS", []],
+  ])(
+    "should name the 10273 handle of the legacy IGSN %s, and of no minted one",
+    (igsn, expected) => {
+      const relations = toCoreSample(
+        { ...RESEARCH_PROJECT_SAMPLE, igsn },
+        FRONTEND_URL,
+      ).relations;
+
+      expect(
+        relations?.filter(
+          ({ relationType }) => relationType === "IsIdenticalTo",
+        ),
+      ).toEqual(expected);
+    },
+  );
+
+  it.each([
+    "10273/CNRS1234567890",
+    "https://hdl.handle.net/10273/CNRS1234567890",
+  ])("should not double the stored handle link %s", (identifier) => {
+    const sample = {
+      ...RESEARCH_PROJECT_SAMPLE,
+      igsn: "CNRS1234567890",
+      relations: [
+        {
+          ...RESEARCH_PROJECT_SAMPLE.relations[0]!,
+          relationType: "is_identical_to" as const,
+          identifierType: "handle" as const,
+          identifier,
+        },
+      ],
+    };
+
+    expect(
+      toCoreSample(sample, FRONTEND_URL)
+        .relations?.filter(
+          ({ relationType }) => relationType === "IsIdenticalTo",
+        )
+        .map(({ targetIdentifier }) => targetIdentifier.value),
+    ).toEqual([identifier]);
+  });
+
   it("should write the research program name to projects.0.name alone", () => {
     const { projects, samplingSite_name, samplingPurpose } = toCoreSample(
       RESEARCH_PROJECT_SAMPLE,

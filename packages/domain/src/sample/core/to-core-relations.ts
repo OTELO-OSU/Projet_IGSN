@@ -8,8 +8,11 @@ import {
   coreIdentifierType,
   coreRelationType,
   coreTargetResourceType,
+  isLegacyHandleRelation,
+  legacyIgsnHandle,
   PARENT_RELATION_TYPE,
   SERIES_RELATION_TYPE,
+  toLegacyHandleRelation,
   toParentIdentifierType,
 } from "./core-relation-schema.ts";
 import { sampleLandingPage } from "./sample-landing-page.ts";
@@ -37,6 +40,13 @@ export function toCoreRelations(
     schemeType: relation.schemeType ?? undefined,
     description: relation.description ?? undefined,
   }));
+  const handle = legacyIgsnHandle(sample.igsn);
+  if (
+    handle != null &&
+    !relations.some((relation) => isLegacyHandleRelation(relation, sample.igsn))
+  ) {
+    relations.unshift(toLegacyHandleRelation(handle));
+  }
   const toSampleRelation =
     (relationType: string) =>
     (related: SampleParent): CoreRelation => ({
