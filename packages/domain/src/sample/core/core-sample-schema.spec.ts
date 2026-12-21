@@ -226,6 +226,33 @@ describe("coreSampleBodySchema", () => {
       }),
     ).toMatchObject({ success: true });
   });
+
+  it.each(["0.11.1", "0.11.0"])(
+    "should accept a body following Core %s",
+    (schemaVersion) => {
+      expect(
+        coreSampleBodySchema.safeParse({ ...core, schemaVersion }),
+      ).toMatchObject({ success: true });
+    },
+  );
+
+  it.each(["0.10.0", "0.12.0"])(
+    "should reject a body following Core %s",
+    (schemaVersion) => {
+      expect(
+        coreSampleBodySchema.safeParse({ ...core, schemaVersion }),
+      ).toMatchObject({ success: false });
+    },
+  );
+});
+
+describe("toCoreSample", () => {
+  it("should emit records following Core 0.11.1", () => {
+    expect([core.schemaVersion, core.record.metadataVersion]).toEqual([
+      "0.11.1",
+      "0.11.1",
+    ]);
+  });
 });
 
 const USER_ID = "b7b3e4c2-1f9a-4a4f-9c3e-2d1f7a5c8e10";
