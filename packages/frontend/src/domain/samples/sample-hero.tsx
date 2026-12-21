@@ -7,11 +7,13 @@ import { SampleQrCode } from "#/domain/samples/sample-qr-code.tsx";
 export function SampleHero({
   name,
   igsn,
+  doiPrefix,
   internalNumber,
   actions,
 }: {
   name: string;
   igsn: string | null;
+  doiPrefix: string | null;
   internalNumber: number | null;
   actions?: ReactNode;
 }) {
@@ -31,7 +33,9 @@ export function SampleHero({
         </div>
         <div className="flex flex-wrap items-start gap-4">
           {actions}
-          {igsn == null ? null : <SampleQrCode igsn={igsn} />}
+          {igsn == null ? null : (
+            <SampleQrCode igsn={igsn} doiPrefix={doiPrefix} />
+          )}
         </div>
       </div>
     </div>

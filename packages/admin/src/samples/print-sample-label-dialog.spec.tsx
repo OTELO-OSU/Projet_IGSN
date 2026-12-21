@@ -8,7 +8,7 @@ const NAME = "Granite 7";
 
 async function openDialog() {
   const screen = await render(
-    <PrintSampleLabelDialog igsn={IGSN} name={NAME} />,
+    <PrintSampleLabelDialog igsn={IGSN} doiPrefix="10.57977" name={NAME} />,
   );
   await screen.getByRole("button", { name: "Print label" }).click();
   return screen;

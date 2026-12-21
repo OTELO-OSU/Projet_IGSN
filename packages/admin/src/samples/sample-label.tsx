@@ -1,3 +1,4 @@
+import { sampleQrCodeUrl } from "@projet-igsn/domain/sample/core/sample-qr-code-url";
 import { QRCodeSVG } from "qrcode.react";
 
 import { frontendSampleUrl } from "#/frontend-url.ts";
@@ -9,11 +10,13 @@ export type LabelSizeCm = (typeof LABEL_SIZES_CM)[number];
 
 export function SampleLabel({
   igsn,
+  doiPrefix,
   name,
   sizeCm,
   className,
 }: {
   igsn: string;
+  doiPrefix: string | null;
   name: string;
   sizeCm: LabelSizeCm;
   className: string;
@@ -25,7 +28,7 @@ export function SampleLabel({
       style={{ width: `${sizeCm}cm` }}
     >
       <QRCodeSVG
-        value={frontendSampleUrl(igsn)}
+        value={sampleQrCodeUrl({ igsn, doiPrefix }, frontendSampleUrl(igsn))}
         role="img"
         aria-label={m.sample_print_label_qr_code({ igsn })}
         style={{ width: `${sizeCm}cm`, height: `${sizeCm}cm` }}

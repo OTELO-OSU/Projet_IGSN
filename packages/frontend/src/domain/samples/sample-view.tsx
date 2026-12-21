@@ -74,6 +74,7 @@ export function SampleView({
       <SampleHero
         name={sample.name}
         igsn={sample.igsn}
+        doiPrefix={sample.status === "published" ? sample.doiPrefix : null}
         internalNumber={withdrawn ? null : sample.internalNumber}
         actions={
           withdrawn ? undefined : (

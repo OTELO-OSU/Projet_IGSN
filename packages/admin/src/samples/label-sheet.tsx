@@ -3,7 +3,12 @@ import { createPortal } from "react-dom";
 import { m } from "#/paraglide/messages.js";
 import { type LabelSizeCm, SampleLabel } from "#/samples/sample-label.tsx";
 
-export type LabelledSample = { id: string; igsn: string; name: string };
+export type LabelledSample = {
+  id: string;
+  igsn: string;
+  doiPrefix: string | null;
+  name: string;
+};
 
 export function LabelSheet({
   samples,
@@ -18,10 +23,11 @@ export function LabelSheet({
       className="sample-label hidden gap-4 text-black print:grid"
       style={{ gridTemplateColumns: `repeat(auto-fill, ${sizeCm}cm)` }}
     >
-      {samples.map(({ id, igsn, name }) => (
+      {samples.map(({ id, igsn, doiPrefix, name }) => (
         <li key={id} className="break-inside-avoid">
           <SampleLabel
             igsn={igsn}
+            doiPrefix={doiPrefix}
             name={name}
             sizeCm={sizeCm}
             className="flex"

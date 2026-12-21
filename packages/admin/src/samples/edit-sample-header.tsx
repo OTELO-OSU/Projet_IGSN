@@ -62,7 +62,11 @@ export function EditSampleHeader({
       </div>
       <div className="flex items-center gap-2">
         {sample.igsn == null || sample.status === "tombstone" ? null : (
-          <PrintSampleLabelDialog igsn={sample.igsn} name={sample.name} />
+          <PrintSampleLabelDialog
+            igsn={sample.igsn}
+            doiPrefix={sample.doiPrefix}
+            name={sample.name}
+          />
         )}
         {sample.status === "tombstone" ? null : (
           <ShareSampleButton sampleId={sampleId} />
