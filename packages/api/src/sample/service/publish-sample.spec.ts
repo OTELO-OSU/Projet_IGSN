@@ -314,7 +314,7 @@ describe("publishSample with DataCite configured", () => {
       const owner = await insertUser(db, "marie.dupont-c03@univ-lorraine.fr", {
         name: "Dupont",
         firstname: "Marie",
-        orcid: "0000-0002-1825-0097",
+        orcid: "0000-0003-1900-4100",
       });
       await insertSampleOwner(db, created.id, owner.id);
       fetchMock.mockClear();
@@ -326,7 +326,7 @@ describe("publishSample with DataCite configured", () => {
         name: "Dupont, Marie",
         nameIdentifiers: [
           {
-            nameIdentifier: "https://orcid.org/0000-0002-1825-0097",
+            nameIdentifier: "https://orcid.org/0000-0003-1900-4100",
             nameIdentifierScheme: "ORCID",
             schemeUri: "https://orcid.org",
           },
