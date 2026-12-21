@@ -2542,7 +2542,7 @@ describe("admin sample routes", () => {
       expect(body.data).toEqual([
         expect.objectContaining({
           name: "Basalte du Massif Central",
-          owner: { name: "User", firstname: "Test" },
+          owner: { name: "User", firstname: "Test", orcid: null },
         }),
       ]);
     });
@@ -2578,7 +2578,7 @@ describe("admin sample routes", () => {
         expect(body.data).toEqual([
           expect.objectContaining({
             id: sample.id,
-            owner: { name: "Curie", firstname: "Marie" },
+            owner: { name: "Curie", firstname: "Marie", orcid: null },
           }),
         ]);
       },

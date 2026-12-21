@@ -202,6 +202,7 @@ describe("moderated sample list", () => {
     expect(data[0]?.owner).toEqual({
       name: "Hutton",
       firstname: "James",
+      orcid: null,
       status: "pending",
     });
   });

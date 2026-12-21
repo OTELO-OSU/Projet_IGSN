@@ -709,6 +709,27 @@ describe("the creators of a DataCite record", () => {
     };
   };
 
+  it("should identify the declaring user by the ORCID of their account", () => {
+    expect(
+      toDataCiteSample(
+        core({
+          ...RESEARCH_PROJECT_SAMPLE,
+          owner: {
+            firstname: "Marie",
+            name: "Curie",
+            orcid: "0000-0002-1825-0097",
+          },
+        }),
+      ).creators[0]?.nameIdentifiers,
+    ).toEqual([
+      {
+        nameIdentifier: "https://orcid.org/0000-0002-1825-0097",
+        nameIdentifierScheme: "ORCID",
+        schemeUri: "https://orcid.org",
+      },
+    ]);
+  });
+
   it("should credit the collector when the Core names no Creator", () => {
     expect(
       toDataCiteSample(withoutRoles("Creator")).creators.map(

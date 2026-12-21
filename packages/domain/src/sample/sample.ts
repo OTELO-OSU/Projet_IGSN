@@ -123,6 +123,7 @@ export const sampleSchema = z.object({
   internalNumber: z.number().int().positive().nullable(),
   owner: userSchema
     .pick({ name: true, firstname: true })
+    .extend({ orcid: userSchema.shape.orcid.default(null) })
     .nullable()
     .default(null),
   manualGroups: z.array(manualGroupSchema).default([]),

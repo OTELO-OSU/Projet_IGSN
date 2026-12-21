@@ -66,7 +66,7 @@ const withdrawn: Sample = {
   igsn: "CNRS1234567890",
   doiPrefix: "10.5072",
   internalNumber: 42,
-  owner: { name: "Martin", firstname: "Jean" },
+  owner: { name: "Martin", firstname: "Jean", orcid: null },
   manualGroups: [],
   parents: [],
   children: [],

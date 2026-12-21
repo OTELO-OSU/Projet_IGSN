@@ -59,6 +59,10 @@ export function toCoreResponsibility(sample: Sample): CoreAgentRole[] {
   if (sample.owner?.firstname != null || sample.owner?.name != null) {
     roles.push({
       agent: {
+        id:
+          sample.owner.orcid == null
+            ? undefined
+            : toOrcidUri(sample.owner.orcid),
         firstname: sample.owner.firstname ?? undefined,
         lastname: sample.owner.name ?? undefined,
         agentType: "Person",

@@ -47,7 +47,7 @@ const TECHNICAL = {
   createdAt: new Date("2024-06-02T10:00:00.000Z"),
   publishedAt: new Date("2024-06-03T10:00:00.000Z"),
   updatedAt: new Date("2024-06-04T10:00:00.000Z"),
-  owner: { firstname: "Marie", name: "Curie" },
+  owner: { firstname: "Marie", name: "Curie", orcid: null },
   institutionalOrganization: "02feahw73",
   institutionalOsu: "OMP",
   institutionalLaboratory: "UMR3589",

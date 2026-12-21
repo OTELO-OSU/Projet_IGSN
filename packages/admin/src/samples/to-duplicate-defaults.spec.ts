@@ -91,7 +91,7 @@ const source: Sample = {
   igsn: "01K072TVWVFK5A1RRZ5MY4PPK9",
   doiPrefix: "10.5072",
   internalNumber: null,
-  owner: { name: "Curie", firstname: "Marie" },
+  owner: { name: "Curie", firstname: "Marie", orcid: null },
   manualGroups: [
     { id: ATTACHABLE_GROUP_ID, name: "Basalt team" },
     { id: OUT_OF_REACH_GROUP_ID, name: "Granite team" },

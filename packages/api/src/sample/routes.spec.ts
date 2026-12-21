@@ -894,7 +894,11 @@ describe("public sample routes", () => {
       };
       const oneBody = (await one.json()) as { data: Record<string, unknown> };
       expect(listBody.data[0]!.owner).toBeNull();
-      expect(oneBody.data.owner).toEqual({ name: "User", firstname: "Test" });
+      expect(oneBody.data.owner).toEqual({
+        name: "User",
+        firstname: "Test",
+        orcid: null,
+      });
       expect(JSON.stringify(oneBody)).not.toContain("@example.com");
     },
   );
