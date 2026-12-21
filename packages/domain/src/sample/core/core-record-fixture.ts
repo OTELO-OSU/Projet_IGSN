@@ -14,6 +14,7 @@ import {
   RESEARCH_PROJECT_SAMPLE,
   SYNTHETIC_SAMPLE,
 } from "./core-sample-fixture.ts";
+import { CORE_SCHEMA_VERSION } from "./core-sample-schema.ts";
 import { SUB_SAMPLE } from "./core-sample-variant-fixture.ts";
 import { fromCoreSample } from "./from-core-sample.ts";
 
@@ -98,13 +99,13 @@ const ENVELOPE: Pick<
   CoreSample,
   "schemaVersion" | "record" | "publication" | "rightsAndAccess"
 > = {
-  schemaVersion: "0.11.0",
+  schemaVersion: CORE_SCHEMA_VERSION,
   record: {
     recordId: "urn:uuid:11111111-1111-4111-8111-111111111111",
     createdAt: "2024-06-02T10:00:00.000Z",
     updatedAt: "2024-06-04T10:00:00.000Z",
     metadataLanguage: ["en"],
-    metadataVersion: "0.11.0",
+    metadataVersion: CORE_SCHEMA_VERSION,
     lifecycleEvents: [
       { eventType: "created", timestamp: "2024-06-02T10:00:00.000Z" },
       { eventType: "published", timestamp: "2024-06-03T10:00:00.000Z" },
