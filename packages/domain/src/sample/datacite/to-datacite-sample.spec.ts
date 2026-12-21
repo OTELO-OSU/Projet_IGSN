@@ -212,24 +212,29 @@ describe("a Core record mapped to DataCite", () => {
       },
       subjects: [
         {
-          subject: "granite",
+          subject: "Granite",
           subjectScheme: "otelo:material",
           schemeUri: "urn:otelo:vocabulary:material",
+          classificationCode:
+            "rock_and_sediment.rock.igneous.plutonic.felsic.granite",
         },
         {
-          subject: "phaneritic",
+          subject: "Phaneritic",
           subjectScheme: "otelo:texture",
           schemeUri: "urn:otelo:vocabulary:texture",
+          classificationCode: "phaneritic",
         },
         {
-          subject: "badlands",
+          subject: "Badlands",
           subjectScheme: "otelo:physiographic-environment",
           schemeUri: "urn:otelo:vocabulary:physiographic-environment",
+          classificationCode: "continental.badlands",
         },
         {
-          subject: "uranium",
+          subject: "Uranium deposits type",
           subjectScheme: "otelo:resource-type",
           schemeUri: "urn:otelo:vocabulary:resource-type",
+          classificationCode: "mineral_and_ore.uranium",
         },
         {
           subject: "Hercynian basement",
@@ -237,9 +242,10 @@ describe("a Core record mapped to DataCite", () => {
           schemeUri: "urn:otelo:vocabulary:geologicalContext",
         },
         {
-          subject: "research_project_sample",
+          subject: "Research project sample",
           subjectScheme: "otelo:scientificContext",
           schemeUri: "urn:otelo:vocabulary:scientificContext",
+          classificationCode: "research_project_sample",
         },
         {
           subject: "Core Section",
@@ -359,14 +365,16 @@ describe("a Core record mapped to DataCite", () => {
       },
       subjects: [
         {
-          subject: "synthetic_rock_mineral",
+          subject: "Synthetic rock / mineral",
           subjectScheme: "otelo:material",
           schemeUri: "urn:otelo:vocabulary:material",
+          classificationCode: "rock_and_sediment.synthetic_rock_mineral",
         },
         {
-          subject: "research_project_sample",
+          subject: "Research project sample",
           subjectScheme: "otelo:scientificContext",
           schemeUri: "urn:otelo:vocabulary:scientificContext",
+          classificationCode: "research_project_sample",
         },
         {
           subject: "Individual sample",
@@ -747,6 +755,32 @@ describe("the resource type and descriptions of a DataCite record", () => {
         },
       }).types.resourceType,
     ).toBe("Material sample");
+  });
+
+  it("should label a collection specimen's provenance and origin in English and keep its collection context as written", () => {
+    expect(
+      toDataCiteSample(core(COLLECTION_SPECIMEN)).subjects.filter(
+        ({ subjectScheme }) => subjectScheme === "otelo:scientificContext",
+      ),
+    ).toEqual([
+      {
+        subject: "Collection specimen",
+        subjectScheme: "otelo:scientificContext",
+        schemeUri: "urn:otelo:vocabulary:scientificContext",
+        classificationCode: "collection_specimen",
+      },
+      {
+        subject: "Purchase",
+        subjectScheme: "otelo:scientificContext",
+        schemeUri: "urn:otelo:vocabulary:scientificContext",
+        classificationCode: "purchase",
+      },
+      {
+        subject: "Bought from a private collection",
+        subjectScheme: "otelo:scientificContext",
+        schemeUri: "urn:otelo:vocabulary:scientificContext",
+      },
+    ]);
   });
 
   it("should keep a free-text geological context whole, its dots included", () => {

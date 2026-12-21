@@ -29,7 +29,7 @@ const GENERIC_MATERIAL_LEAVES = new Set([
 
 // The material's own label, under its parent's when the leaf is generic:
 // "Granite", but "Sediment > Unknown", never a bare "Unknown".
-const materialText = (path: string): string => {
+export const materialText = (path: string): string => {
   const segments = path.split(".");
   const leaf = labels.materialPathLabel(path);
   const parent = segments.slice(0, -1).join(".");
