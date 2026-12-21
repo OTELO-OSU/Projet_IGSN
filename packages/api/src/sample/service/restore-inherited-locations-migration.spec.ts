@@ -19,7 +19,7 @@ const paris = {
 
 describe("restore-inherited-locations migration", () => {
   pgTest(
-    "should give every placeless sole-parented sub-sample down the line its parent's location, queueing a modern record and leaving a legacy one to its own resynchronisation",
+    "should give every placeless sole-parented sub-sample down the line its parent's location and queue its record, a legacy one included",
     async ({ db }) => {
       // Arrange
       const publish = async (input: Parameters<typeof insertSample>[1]) =>
@@ -68,7 +68,7 @@ describe("restore-inherited-locations migration", () => {
         legacy: {
           id: legacy.id,
           location_id: located,
-          synchronization_status: null,
+          synchronization_status: "pending",
         },
       });
     },

@@ -394,7 +394,14 @@ describe("a Core record mapped to DataCite", () => {
           alternateIdentifierType: "UUID",
         },
       ],
-      relatedIdentifiers: [],
+      relatedIdentifiers: [
+        {
+          relatedIdentifier: "10273/CNRS1234567890",
+          relatedIdentifierType: "IGSN",
+          relationType: "IsIdenticalTo",
+          resourceTypeGeneral: "PhysicalObject",
+        },
+      ],
       sizes: [],
       rightsList: RIGHTS_LIST,
       geoLocations: [],

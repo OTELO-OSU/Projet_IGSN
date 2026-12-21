@@ -24,13 +24,13 @@ Records read back from DataCite (production and pre-production, December 2026) s
 - **Generated descriptions.** An Abstract is always sent, built in English from the resource type, the material, the place, the collection date and the programme; a Methods description carries the collection method and every process step. `resourceType` is the English label of the sample type then the nature, `Material sample` when neither applies; both are also subjects, coded with our id.
 - **Names.** A person is `Family, Given`, with `givenName` and `familyName`.
 - **Creator fallback.** With no Creator, the Collector is credited, then the Registrant organization (OTELo, ROR), as DataCite advises for IGSNs.
-- **Inherited location.** A sub-sample never writes its location: an edit keeps its parent's pointer, takes it back if lost, and drops it only for a material that refuses one. A location created on a parent, or cleared from it, reaches the descendants still following it. A sub-sample whose material refuses a location never follows. Descendants whose shared location moved are queued for DataCite. A migration restores the lost pointers; it queues modern records and leaves legacy ones (`CNRS`/`TOAE`) to the historical-import resynchronisation, which keeps their `IsIdenticalTo` link.
+- **Inherited location.** A sub-sample never writes its location: an edit keeps its parent's pointer, takes it back if lost, and drops it only for a material that refuses one. A location created on a parent, or cleared from it, reaches the descendants still following it. A sub-sample whose material refuses a location never follows. Descendants whose shared location moved are queued for DataCite. A migration restores the lost pointers and queues their records, legacy ones included since ADR [0065](0065-legacy-igsn-handle-derived-as-is-identical-to.md) keeps their `IsIdenticalTo` link.
 
 ## Consequences
 
 - Every DataCite record carries an Abstract and a resource type a reader understands.
 - A parent's location edit now re-sends each sub-sample's record; a large lineage costs one PUT per descendant.
-- Until the legacy `IsIdenticalTo 10273/<IGSN>` link is stored as a sample relation, any application resync of a legacy record still drops it, this change included.
+- Re-sending a legacy record is safe only with ADR [0065](0065-legacy-igsn-handle-derived-as-is-identical-to.md), shipped in the same change.
 
 ## Rejected
 

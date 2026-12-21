@@ -7,17 +7,14 @@ const ALLOWS_LOCATION = (column: string) =>
 
 // Gives every sole-parented sub-sample that lost its inherited location, or
 // was created before its parent had one, its parent's location back, a level
-// per pass, so grandchildren follow. Modern published records are queued for
-// DataCite; legacy ones (CNRS/TOAE) are left for the historical-import
-// resynchronisation, which keeps their IsIdenticalTo link.
+// per pass, so grandchildren follow, and queues it for DataCite.
 export async function up<Database>(db: Kysely<Database>): Promise<void> {
   for (;;) {
     const { numAffectedRows } = await sql`
       update sample child
       set location_id = parent.location_id,
           synchronization_status = case
-            when child.status = 'draft' or child.igsn ~ '^(CNRS|TOAE)[0-9]{10}$'
-              then child.synchronization_status
+            when child.status = 'draft' then child.synchronization_status
             else 'pending'
           end
       from sample_parent link

@@ -132,6 +132,35 @@ describe("fromCoreSample", () => {
     },
   );
 
+  it.each([
+    ["10273/CNRS1234567890", []],
+    ["10273/CNRS0000000001", ["10273/CNRS0000000001"]],
+  ])(
+    "should store an IsIdenticalTo %s unless it names the sample's own handle",
+    (value, stored) => {
+      const body: CoreSampleBody = {
+        ...SYNTHETIC_SAMPLE_RECORD,
+        identification: {
+          ...SYNTHETIC_SAMPLE_RECORD.identification,
+          sampleIdentifier: "CNRS1234567890",
+        },
+        relations: [
+          {
+            relationType: "IsIdenticalTo",
+            targetIdentifier: { value, identifierType: "IGSN" },
+            targetResourceType: "Other",
+          },
+        ],
+      };
+
+      expect(
+        fromCoreSample(body).sample.relations.map(
+          ({ identifier }) => identifier,
+        ),
+      ).toEqual(stored);
+    },
+  );
+
   it("should read an IsPartOf naming an IGSN as the series", () => {
     const body: CoreSampleBody = {
       ...RESEARCH_PROJECT_SAMPLE_RECORD,

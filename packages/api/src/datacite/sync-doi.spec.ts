@@ -211,4 +211,31 @@ describe("syncDoi", () => {
       });
     },
   );
+
+  pgTest(
+    "should send a legacy record's IsIdenticalTo link to its 10273 handle, never stored",
+    async ({ db }) => {
+      // Arrange
+      fetchMock.mockResolvedValue(new Response("{}", { status: 201 }));
+      const legacy = await insertSample(db, publishableSample);
+      await publishSample(db, legacy.id);
+      await db
+        .updateTable("sample")
+        .set({ igsn: "TOAE0000000440", doi_prefix: "10.57977" })
+        .where("id", "=", legacy.id)
+        .execute();
+      // Act
+      await syncDoi(CONFIG, db, await getSampleById(db, legacy.id));
+      // Assert
+      const [, init] = fetchMock.mock.calls[0]!;
+      expect(JSON.parse(init.body).data.attributes.relatedIdentifiers).toEqual([
+        {
+          relatedIdentifier: "10273/TOAE0000000440",
+          relatedIdentifierType: "IGSN",
+          relationType: "IsIdenticalTo",
+          resourceTypeGeneral: "PhysicalObject",
+        },
+      ]);
+    },
+  );
 });
