@@ -7,11 +7,6 @@ import {
   OTELO_ROR_URI,
 } from "../core/core-sample-schema.ts";
 import { operatorAgentRoles } from "../core/operator-agent-roles.ts";
-import { englishSampleLabels } from "../english-sample-labels.ts";
-import {
-  mineralClassificationText,
-  toMindatUri,
-} from "../mineral/mineral-hierarchy.ts";
 import {
   DATACITE_SCHEMA_VERSION,
   RESOURCE_TYPE_GENERAL,
@@ -33,6 +28,7 @@ import {
   type RegistryDois,
   toDataCiteRelatedIdentifiers,
 } from "./to-datacite-related-identifiers.ts";
+import { toDataCiteSubjects } from "./to-datacite-subjects.ts";
 
 type Licence = Omit<DataCiteSample["rightsList"][number], "rightsUri">;
 
@@ -48,21 +44,6 @@ type Quantity = { value: number; unitCode: string };
 
 const toSize = (quantity: Quantity | undefined): string[] =>
   quantity == null ? [] : [`${quantity.value} ${quantity.unitCode}`];
-
-// Sample type and nature as subjects, labelled in English, coded with our id.
-const toClassificationSubject = (
-  subject: string,
-  {
-    id,
-    schemeName,
-    schemeURI,
-  }: { id: string; schemeName: string; schemeURI: string },
-) => ({
-  subject,
-  subjectScheme: schemeName,
-  schemeUri: schemeURI,
-  classificationCode: id,
-});
 
 export function toDataCiteSample(
   core: CoreSample,
@@ -91,29 +72,7 @@ export function toDataCiteSample(
       resourceType: toDataCiteResourceType(classification),
       resourceTypeGeneral: RESOURCE_TYPE_GENERAL,
     },
-    subjects: [
-      ...classification.contextCategories.map((concept) => ({
-        subject: concept.label,
-        subjectScheme: concept.schemeName,
-        schemeUri: concept.schemeURI,
-      })),
-      ...classification.sampleObjectTypes.map((type) =>
-        toClassificationSubject(englishSampleLabels.typeLabel(type.id), type),
-      ),
-      toClassificationSubject(
-        englishSampleLabels.natureLabel(classification.natureOfSample.id),
-        classification.natureOfSample,
-      ),
-      ...(core.extensions?.geology?.mineralogy ?? []).map(
-        ({ id, mindatId, notation }) => ({
-          subject: mineralClassificationText({ strunzId: id, mindatId }),
-          subjectScheme: "Strunz-Mindat (2026)",
-          schemeUri: "https://www.mindat.org",
-          valueUri: mindatId == null ? undefined : toMindatUri(mindatId),
-          classificationCode: notation ?? id,
-        }),
-      ),
-    ],
+    subjects: toDataCiteSubjects(core),
     dates: toDataCiteDates(core),
     language: core.record.metadataLanguage[0] ?? "en",
     alternateIdentifiers: [
