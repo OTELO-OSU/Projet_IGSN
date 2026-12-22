@@ -158,9 +158,9 @@ const fundingReferenceSchema = z.object({
   funderIdentifierType: z
     .literal("ROR")
     .meta({ description: "Registry that identifier belongs to." }),
-  awardNumber: z
+  awardTitle: z
     .string()
-    .meta({ description: "How the research programme is funded." })
+    .meta({ description: "Name of the funded research programme." })
     .optional(),
 });
 
@@ -291,6 +291,28 @@ export const dataCiteSampleSchema = z
           resourceTypeGeneral: coreTargetResourceType.schema.meta({
             description: "Kind of resource the relation points at.",
           }),
+          relatedMetadataScheme: z
+            .string()
+            .meta({
+              description:
+                "Metadata scheme the related resource follows, on a HasMetadata relation alone.",
+            })
+            .optional(),
+          schemeUri: z
+            .url()
+            .meta({ description: "URI of that metadata scheme." })
+            .optional(),
+          schemeType: z
+            .string()
+            .meta({ description: "Format of that metadata scheme." })
+            .optional(),
+          relationTypeInformation: z
+            .string()
+            .meta({
+              description:
+                "What links the sample to the resource, on an Other relation alone.",
+            })
+            .optional(),
         }),
       )
       .meta({ description: "Resources the sample relates to." }),

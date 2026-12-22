@@ -21,6 +21,10 @@ const OUTSIDE_DATACITE_RESOURCE_TYPES = new Set([
   "SamplingManagementPlan",
 ]);
 
+const HAS_METADATA = coreRelationType.toCore("has_metadata");
+
+const OTHER_RELATION = coreRelationType.toCore("other");
+
 const DOI_URI_PREFIX = /^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:)/i;
 
 // DataCite expects a related DOI as its bare name, 10.xxxx/suffix.
@@ -53,6 +57,31 @@ const toTarget = (
   };
 };
 
+// DataCite reads a metadata scheme on HasMetadata alone and the relation type
+// information mainly on Other, where the description says what the link is.
+const toRelationDetails = (
+  relation: CoreRelation,
+): Partial<RelatedIdentifier> => {
+  if (relation.relationType === HAS_METADATA) {
+    return {
+      ...(relation.relatedMetadataScheme == null
+        ? {}
+        : { relatedMetadataScheme: relation.relatedMetadataScheme }),
+      ...(relation.schemeURI == null ? {} : { schemeUri: relation.schemeURI }),
+      ...(relation.schemeType == null
+        ? {}
+        : { schemeType: relation.schemeType }),
+    };
+  }
+  if (
+    relation.relationType === OTHER_RELATION &&
+    relation.description != null
+  ) {
+    return { relationTypeInformation: relation.description };
+  }
+  return {};
+};
+
 export const registryIgsnsOf = (
   relations: readonly CoreRelation[] | undefined,
 ): string[] =>
@@ -72,6 +101,7 @@ export function toDataCiteRelatedIdentifiers(
       )
         ? "Other"
         : relation.targetResourceType,
+      ...toRelationDetails(relation),
     })),
     ...children.map(({ igsn, doi }) => ({
       ...toRegistryTarget(igsn, doi),

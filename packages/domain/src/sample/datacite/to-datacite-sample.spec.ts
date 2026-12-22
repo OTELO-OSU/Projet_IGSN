@@ -304,7 +304,7 @@ describe("a Core record mapped to DataCite", () => {
           funderName: ORGANIZATION_NAME,
           funderIdentifier: "https://ror.org/02feahw73",
           funderIdentifierType: "ROR",
-          awardNumber: "ANR grant 2023",
+          awardTitle: "GEOLOR",
         },
       ],
       descriptions: [
@@ -597,6 +597,57 @@ describe("the related identifiers of a DataCite record", () => {
           }),
         ).relatedIdentifiers[0]?.resourceTypeGeneral,
       ).toBe("Other");
+    },
+  );
+
+  it("should carry the metadata scheme a HasMetadata relation names", () => {
+    expect(
+      toDataCiteSample(
+        core({
+          ...RESEARCH_PROJECT_SAMPLE,
+          relations: [
+            {
+              ...RESEARCH_PROJECT_SAMPLE.relations[0]!,
+              relationType: "has_metadata",
+              identifierType: "url",
+              identifier: "https://example.org/granite-block.xml",
+              targetResourceType: "dataset",
+              relatedMetadataScheme: "DDI-L",
+              schemeURI: "https://example.org/ddi-lifecycle.xsd",
+              schemeType: "XSD",
+            },
+          ],
+        }),
+      ).relatedIdentifiers[0],
+    ).toEqual({
+      relatedIdentifier: "https://example.org/granite-block.xml",
+      relatedIdentifierType: "URL",
+      relationType: "HasMetadata",
+      resourceTypeGeneral: "Dataset",
+      relatedMetadataScheme: "DDI-L",
+      schemeUri: "https://example.org/ddi-lifecycle.xsd",
+      schemeType: "XSD",
+    });
+  });
+
+  it.each([
+    ["other", "Thin section photographed for the cover"],
+    ["is_cited_by", undefined],
+  ] as const)(
+    "should say what a %s relation is from its description on an Other relation alone",
+    (relationType, relationTypeInformation) => {
+      expect(
+        toDataCiteSample(
+          core({
+            ...RESEARCH_PROJECT_SAMPLE,
+            relations: RESEARCH_PROJECT_SAMPLE.relations.map((relation) => ({
+              ...relation,
+              relationType,
+              description: "Thin section photographed for the cover",
+            })),
+          }),
+        ).relatedIdentifiers[0]?.relationTypeInformation,
+      ).toBe(relationTypeInformation);
     },
   );
 
