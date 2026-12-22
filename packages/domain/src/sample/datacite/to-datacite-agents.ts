@@ -11,6 +11,8 @@ import type {
 
 import { ORCID_SCHEME_URI, ROR_SCHEME_URI } from "./datacite-schema.ts";
 
+// The project's host institution supports the work: DataCite's Sponsor. Its
+// HostingInstitution is the archive holding the sample, from the curation.
 const CONTRIBUTOR_TYPE_BY_ROLE: Record<
   CoreRole,
   DataCiteContributorType | null
@@ -19,7 +21,7 @@ const CONTRIBUTOR_TYPE_BY_ROLE: Record<
   Registrant: null,
   Collector: "DataCollector",
   ChiefScientist: "ProjectLeader",
-  HostingInstitution: "HostingInstitution",
+  HostingInstitution: "Sponsor",
   SampleOwner: "RightsHolder",
   Researcher: "Researcher",
   ProjectManager: "ProjectManager",
@@ -70,27 +72,36 @@ const toAffiliations = (
   });
 };
 
+const toNameIdentifiers = (id: string | undefined) => {
+  const registry = registryOf(id);
+  return registry == null
+    ? undefined
+    : [
+        {
+          nameIdentifier: registry.id,
+          nameIdentifierScheme: registry.scheme,
+          schemeUri: registry.schemeUri,
+        },
+      ];
+};
+
+const toPerson = (
+  firstname: string | undefined,
+  lastname: string | undefined,
+) => ({
+  name: [lastname, firstname].filter(Boolean).join(", "),
+  nameType: "Personal" as const,
+  givenName: firstname,
+  familyName: lastname,
+});
+
 const toAgent = ({ agent }: CoreAgentRole): DataCiteCreator => {
-  const registry = registryOf(agent.id);
-  const nameIdentifiers =
-    registry == null
-      ? undefined
-      : [
-          {
-            nameIdentifier: registry.id,
-            nameIdentifierScheme: registry.scheme,
-            schemeUri: registry.schemeUri,
-          },
-        ];
+  const nameIdentifiers = toNameIdentifiers(agent.id);
   if (agent.agentType === "Organization") {
     return { name: agent.name, nameType: "Organizational", nameIdentifiers };
   }
-  const { firstname, lastname } = agent;
   return {
-    name: [lastname, firstname].filter(Boolean).join(", "),
-    nameType: "Personal",
-    givenName: firstname,
-    familyName: lastname,
+    ...toPerson(agent.firstname, agent.lastname),
     nameIdentifiers,
     affiliation: toAffiliations(agent.affiliations),
   };
@@ -126,4 +137,31 @@ export function toDataCiteContributors(
       ? []
       : [{ ...toAgent(agentRole), contributorType }];
   });
+}
+
+type CoreRepository = NonNullable<CoreSample["curation"]["currentRepository"]>;
+
+// The contact is credited by name only: the record never carries an email.
+export function toDataCiteRepositoryContributors(
+  repository: CoreRepository | undefined,
+): DataCiteContributor[] {
+  if (repository == null) return [];
+  const archives = toAffiliations(repository.organizations) ?? [];
+  const { contactFirstName, contactLastName } = repository;
+  return [
+    ...archives.map(({ name, affiliationIdentifier }): DataCiteContributor => ({
+      name,
+      nameType: "Organizational",
+      nameIdentifiers: toNameIdentifiers(affiliationIdentifier),
+      contributorType: "HostingInstitution",
+    })),
+    ...(contactFirstName == null && contactLastName == null
+      ? []
+      : [
+          {
+            ...toPerson(contactFirstName, contactLastName),
+            contributorType: "ContactPerson" as const,
+          },
+        ]),
+  ];
 }

@@ -27,6 +27,8 @@ const CONTRIBUTOR_TYPES = [
   "ProjectMember",
   "DataManager",
   "RightsHolder",
+  "Sponsor",
+  "ContactPerson",
 ] as const;
 
 export type DataCiteContributorType = (typeof CONTRIBUTOR_TYPES)[number];

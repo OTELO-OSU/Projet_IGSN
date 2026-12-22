@@ -17,6 +17,7 @@ import {
 import {
   toDataCiteContributors,
   toDataCiteCreators,
+  toDataCiteRepositoryContributors,
 } from "./to-datacite-agents.ts";
 import { toDataCiteDates } from "./to-datacite-dates.ts";
 import {
@@ -88,10 +89,13 @@ export function toDataCiteSample(
     url: identification.landingPage,
     titles: [{ title: mainTitleOf(identification.titles)?.value ?? "" }],
     creators: toDataCiteCreators(core.responsibility),
-    contributors: toDataCiteContributors([
-      ...core.responsibility,
-      ...operatorAgentRoles(core.extensions),
-    ]),
+    contributors: [
+      ...toDataCiteContributors([
+        ...core.responsibility,
+        ...operatorAgentRoles(core.extensions),
+      ]),
+      ...toDataCiteRepositoryContributors(core.curation.currentRepository),
+    ],
     publisher: {
       name: core.publication.publisher.name,
       publisherIdentifier: core.publication.publisher.id ?? OTELO_ROR_URI,

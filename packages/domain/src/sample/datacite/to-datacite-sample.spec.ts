@@ -52,6 +52,7 @@ const PROJECTED_CORE_PATHS = [
   "relations.targetResourceType",
   "rightsAndAccess.rightsURIs",
   "rightsAndAccess.sensitiveLocation",
+  "curation.currentRepository",
 ];
 
 const DROPPED_CORE_PATHS = [
@@ -74,7 +75,6 @@ const DROPPED_CORE_PATHS = [
   "relations.description",
   "curation.existenceStatus",
   "curation.availabilityStatus",
-  "curation.currentRepository",
   "curation.sampleCondition",
   "rightsAndAccess.metadataVisibility",
   "manualGroups.id",
@@ -112,6 +112,26 @@ const RIGHTS_LIST = [
   },
 ];
 
+const ARCHIVE_CONTRIBUTORS = [
+  {
+    name: osuLabel("OASU"),
+    nameType: "Organizational",
+    contributorType: "HostingInstitution",
+  },
+  {
+    name: laboratoryLabel("UMR5805"),
+    nameType: "Organizational",
+    contributorType: "HostingInstitution",
+  },
+  {
+    name: "Curie, Pierre",
+    givenName: "Pierre",
+    familyName: "Curie",
+    nameType: "Personal",
+    contributorType: "ContactPerson",
+  },
+];
+
 const SCHEMA_VERSION = "http://datacite.org/schema/kernel-4";
 
 describe("a Core record mapped to DataCite", () => {
@@ -125,12 +145,16 @@ describe("a Core record mapped to DataCite", () => {
       { name: INC_NAME, contributorType: "RightsHolder" },
       { name: "Lehmann, Inge", contributorType: "DataCollector" },
       { name: "Wegener, Alfred", contributorType: "ProjectLeader" },
-      { name: ORGANIZATION_NAME, contributorType: "HostingInstitution" },
+      { name: ORGANIZATION_NAME, contributorType: "Sponsor" },
       { name: "Lovelace, Ada", contributorType: "Researcher" },
       { name: "Hopper, Grace", contributorType: "ProjectMember" },
       { name: "Noether, Emmy", contributorType: "Researcher" },
       { name: "Johnson, Katherine", contributorType: "DataManager" },
       { name: "Meitner, Lise", contributorType: "ProjectManager" },
+      ...ARCHIVE_CONTRIBUTORS.map(({ name, contributorType }) => ({
+        name,
+        contributorType,
+      })),
     ]);
   });
 
@@ -201,8 +225,9 @@ describe("a Core record mapped to DataCite", () => {
               schemeUri: "https://ror.org",
             },
           ],
-          contributorType: "HostingInstitution",
+          contributorType: "Sponsor",
         },
+        ...ARCHIVE_CONTRIBUTORS,
       ],
       publisher: PUBLISHER,
       publicationYear: 2024,
@@ -936,6 +961,72 @@ describe("the resource type and descriptions of a DataCite record", () => {
       description: "Core Section, Hand sample of Granite.",
       descriptionType: "Abstract",
     });
+  });
+});
+
+describe("the archive of a DataCite record", () => {
+  const archiveContributors = (
+    repository: Partial<(typeof RESEARCH_PROJECT_SAMPLE)["repository"]>,
+  ) =>
+    toDataCiteSample(
+      core({
+        ...RESEARCH_PROJECT_SAMPLE,
+        repository: { ...RESEARCH_PROJECT_SAMPLE.repository, ...repository },
+      }),
+    )
+      .contributors.filter(({ contributorType }) =>
+        ["HostingInstitution", "ContactPerson"].includes(contributorType),
+      )
+      .map(({ name, contributorType }) => ({ name, contributorType }));
+
+  it.each([
+    {
+      rule: "the archive OSU alone when no laboratory is given",
+      repository: {
+        currentArchiveLaboratory: null,
+        currentArchiveContactFirstname: null,
+        currentArchiveContactLastname: null,
+      },
+      expected: [
+        { name: osuLabel("OASU"), contributorType: "HostingInstitution" },
+      ],
+    },
+    {
+      rule: "an OSU once when its archive laboratory shares its name",
+      repository: {
+        currentArchiveOsu: "PYTHEAS",
+        currentArchiveLaboratory: "UAR3470",
+        currentArchiveContactFirstname: null,
+        currentArchiveContactLastname: null,
+      },
+      expected: [
+        {
+          name: "Institut Pythéas (PYTHEAS)",
+          contributorType: "HostingInstitution",
+        },
+      ],
+    },
+    {
+      rule: "the archive contact by the one name given",
+      repository: {
+        currentArchiveOsu: null,
+        currentArchiveLaboratory: null,
+        currentArchiveContactFirstname: null,
+      },
+      expected: [{ name: "Curie", contributorType: "ContactPerson" }],
+    },
+    {
+      rule: "no archive contributor when the sample names no archive",
+      repository: {
+        currentArchiveOsu: null,
+        currentArchiveLaboratory: null,
+        currentArchiveContactFirstname: null,
+        currentArchiveContactLastname: null,
+      },
+      expected: [],
+    },
+  ])("should credit $rule", ({ repository, expected }) => {
+    expect(archiveContributors(repository)).toEqual(expected);
   });
 });
 

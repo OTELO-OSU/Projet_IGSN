@@ -1,0 +1,32 @@
+# 0066. DataCite's HostingInstitution is the archive, the project's host a Sponsor
+
+Date: 2026-12-22
+
+## Status
+
+Proposed.
+
+## Context
+
+- A sample names two kinds of institution: the host institution of its research project (`scientificContext.hostInstitution`, RORs, research project samples only), and the OSU and laboratory archiving it now, with a contact (`repository.currentArchive*`).
+- The Core carries the first as `responsibility[HostingInstitution]` and the second as `curation.currentRepository`.
+- DataCite defines `HostingInstitution` as the organization hosting the resource, offline storage included, and `Sponsor` as an organization supporting the work, in-kind support included; SESAR maps a sample's current archive to `HostingInstitution`.
+- Until now the DataCite projection sent the project's host as `HostingInstitution` and dropped the archive, so a DataCite record never said where the sample was kept nor whom to ask.
+
+## Decision
+
+- The Core role `HostingInstitution` goes out as `contributorType: "Sponsor"`, its ROR in `nameIdentifiers`.
+- `curation.currentRepository.organizations` goes out as `HostingInstitution`, OSU then laboratory, by name; a laboratory sharing its OSU's name is sent once.
+- The archive contact goes out as `ContactPerson`, by name only.
+- The Core, `/service` and iSamples are unchanged.
+
+## Consequences
+
+- Every published sample naming an archive gains up to three contributors at its next DataCite sync.
+- An OSU or a laboratory holds no ROR in our catalogs, so the archive is named without an identifier; a ROR added to the catalogs later would ride in `nameIdentifiers` with no mapping change.
+- The contact's email never leaves the application.
+
+## Rejected
+
+- **Both institutions as `HostingInstitution`.** A reader could not tell the archive from the project's host.
+- **The project's host as `ResearchGroup`.** DataCite reserves it for the group that did the work, a laboratory more than a host university.
