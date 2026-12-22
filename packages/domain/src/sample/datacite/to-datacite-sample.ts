@@ -3,12 +3,14 @@ import type { DataCiteSample } from "./datacite-schema.ts";
 
 import {
   CORE_LICENCE_URI,
+  localIdTitleOf,
   mainTitleOf,
   OTELO_ROR_URI,
 } from "../core/core-sample-schema.ts";
 import { operatorAgentRoles } from "../core/operator-agent-roles.ts";
 import {
   DATACITE_SCHEMA_VERSION,
+  LOCAL_IDENTIFIER_TYPE,
   RESOURCE_TYPE_GENERAL,
   ROR_SCHEME_URI,
 } from "./datacite-schema.ts";
@@ -45,6 +47,28 @@ type Quantity = { value: number; unitCode: string };
 const toSize = (quantity: Quantity | undefined): string[] =>
   quantity == null ? [] : [`${quantity.value} ${quantity.unitCode}`];
 
+// The local id rides here, typed, rather than as a second title DataCite
+// cannot tell from the main one.
+const toDataCiteAlternateIdentifiers = (
+  core: CoreSample,
+): DataCiteSample["alternateIdentifiers"] => {
+  const localId = localIdTitleOf(core.identification.titles)?.value;
+  return [
+    {
+      alternateIdentifier: core.record.recordId,
+      alternateIdentifierType: "UUID",
+    },
+    ...(localId == null
+      ? []
+      : [
+          {
+            alternateIdentifier: localId,
+            alternateIdentifierType: LOCAL_IDENTIFIER_TYPE,
+          },
+        ]),
+  ];
+};
+
 export function toDataCiteSample(
   core: CoreSample,
   children: readonly DoiChild[] = [],
@@ -75,12 +99,7 @@ export function toDataCiteSample(
     subjects: toDataCiteSubjects(core),
     dates: toDataCiteDates(core),
     language: core.record.metadataLanguage[0] ?? "en",
-    alternateIdentifiers: [
-      {
-        alternateIdentifier: core.record.recordId,
-        alternateIdentifierType: "UUID",
-      },
-    ],
+    alternateIdentifiers: toDataCiteAlternateIdentifiers(core),
     relatedIdentifiers: toDataCiteRelatedIdentifiers(
       core.relations,
       children,

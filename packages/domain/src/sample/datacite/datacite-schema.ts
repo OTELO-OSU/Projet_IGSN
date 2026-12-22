@@ -16,6 +16,8 @@ export const ORCID_SCHEME_URI = "https://orcid.org";
 
 export const ROR_SCHEME_URI = "https://ror.org";
 
+export const LOCAL_IDENTIFIER_TYPE = "Local identifier" as const;
+
 const CONTRIBUTOR_TYPES = [
   "DataCollector",
   "ProjectLeader",
@@ -264,8 +266,11 @@ export const dataCiteSampleSchema = z
             .string()
             .meta({ description: "The identifier itself." }),
           alternateIdentifierType: z
-            .literal("UUID")
-            .meta({ description: "Kind of identifier." }),
+            .enum(["UUID", LOCAL_IDENTIFIER_TYPE])
+            .meta({
+              description:
+                "Kind of identifier: the record's UUID, or the local identifier its holder gave the sample.",
+            }),
         }),
       )
       .meta({ description: "Other identifiers the sample carries." }),

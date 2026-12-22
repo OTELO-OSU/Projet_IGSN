@@ -272,6 +272,10 @@ describe("a Core record mapped to DataCite", () => {
           alternateIdentifier: "urn:uuid:11111111-1111-4111-8111-111111111111",
           alternateIdentifierType: "UUID",
         },
+        {
+          alternateIdentifier: "NCY-2024-017",
+          alternateIdentifierType: "Local identifier",
+        },
       ],
       relatedIdentifiers: [
         {
