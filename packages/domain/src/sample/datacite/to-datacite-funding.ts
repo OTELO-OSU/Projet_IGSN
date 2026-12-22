@@ -13,6 +13,6 @@ export function toDataCiteFundingReferences(
     funderName: organizationLabel(fromRorUri(value)),
     funderIdentifier: value,
     funderIdentifierType: "ROR",
-    awardNumber: project.funding,
+    ...(project.name == null ? {} : { awardTitle: project.name }),
   }));
 }
