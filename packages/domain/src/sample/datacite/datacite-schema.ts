@@ -16,6 +16,8 @@ export const ORCID_SCHEME_URI = "https://orcid.org";
 
 export const ROR_SCHEME_URI = "https://ror.org";
 
+export const RNSR_SCHEME_URI = "https://rnsr.adc.education.fr/structure/";
+
 export const LOCAL_IDENTIFIER_TYPE = "Local identifier" as const;
 
 const CONTRIBUTOR_TYPES = [
@@ -27,6 +29,8 @@ const CONTRIBUTOR_TYPES = [
   "ProjectMember",
   "DataManager",
   "RightsHolder",
+  "Sponsor",
+  "ContactPerson",
 ] as const;
 
 export type DataCiteContributorType = (typeof CONTRIBUTOR_TYPES)[number];
@@ -41,7 +45,7 @@ const DATE_TYPES = [
   "Collected",
 ] as const;
 
-const identifierSchemeSchema = z.enum(["ORCID", "ROR"]).meta({
+const identifierSchemeSchema = z.enum(["ORCID", "ROR", "RNSR"]).meta({
   description: "Registry the identifier belongs to.",
 });
 
@@ -61,7 +65,7 @@ const affiliationSchema = z.object({
     .string()
     .meta({
       description:
-        "ROR URI of the organization, absent for an OSU or a laboratory, which hold no ROR.",
+        "ROR URI of the organization, or the RNSR number of an OSU or a laboratory, absent when it has neither.",
     })
     .optional(),
   affiliationIdentifierScheme: identifierSchemeSchema.optional(),

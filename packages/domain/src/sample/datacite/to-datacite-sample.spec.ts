@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { findLaboratory } from "../../institutional-group/find-laboratory.ts";
+import { findOsu } from "../../institutional-group/find-osu.ts";
 import {
   laboratoryLabel,
   organizationLabel,
@@ -17,6 +19,7 @@ import {
   MINERAL_RESOURCE_SAMPLE,
   TEAM_SAMPLE,
 } from "../core/core-sample-variant-fixture.ts";
+import { RNSR_SCHEME_URI } from "./datacite-schema.ts";
 import { toDataCiteSample } from "./to-datacite-sample.ts";
 
 const PROJECTED_CORE_PATHS = [
@@ -52,6 +55,7 @@ const PROJECTED_CORE_PATHS = [
   "relations.targetResourceType",
   "rightsAndAccess.rightsURIs",
   "rightsAndAccess.sensitiveLocation",
+  "curation.currentRepository",
 ];
 
 const DROPPED_CORE_PATHS = [
@@ -74,7 +78,6 @@ const DROPPED_CORE_PATHS = [
   "relations.description",
   "curation.existenceStatus",
   "curation.availabilityStatus",
-  "curation.currentRepository",
   "curation.sampleCondition",
   "rightsAndAccess.metadataVisibility",
   "manualGroups.id",
@@ -112,6 +115,48 @@ const RIGHTS_LIST = [
   },
 ];
 
+const rnsrNameIdentifier = (id: string | undefined) => ({
+  nameIdentifier: id,
+  nameIdentifierScheme: "RNSR",
+  schemeUri: RNSR_SCHEME_URI,
+});
+
+const osuAffiliation = (code: string) => ({
+  name: osuLabel(code),
+  affiliationIdentifier: findOsu(code)?.id,
+  affiliationIdentifierScheme: "RNSR",
+  schemeUri: RNSR_SCHEME_URI,
+});
+
+const laboratoryAffiliation = (code: string) => ({
+  name: laboratoryLabel(code),
+  affiliationIdentifier: findLaboratory(code)?.id,
+  affiliationIdentifierScheme: "RNSR",
+  schemeUri: RNSR_SCHEME_URI,
+});
+
+const ARCHIVE_CONTRIBUTORS = [
+  {
+    name: osuLabel("OASU"),
+    nameType: "Organizational",
+    nameIdentifiers: [rnsrNameIdentifier(findOsu("OASU")?.id)],
+    contributorType: "HostingInstitution",
+  },
+  {
+    name: laboratoryLabel("UMR5805"),
+    nameType: "Organizational",
+    nameIdentifiers: [rnsrNameIdentifier(findLaboratory("UMR5805")?.id)],
+    contributorType: "HostingInstitution",
+  },
+  {
+    name: "Curie, Pierre",
+    givenName: "Pierre",
+    familyName: "Curie",
+    nameType: "Personal",
+    contributorType: "ContactPerson",
+  },
+];
+
 const SCHEMA_VERSION = "http://datacite.org/schema/kernel-4";
 
 describe("a Core record mapped to DataCite", () => {
@@ -125,12 +170,16 @@ describe("a Core record mapped to DataCite", () => {
       { name: INC_NAME, contributorType: "RightsHolder" },
       { name: "Lehmann, Inge", contributorType: "DataCollector" },
       { name: "Wegener, Alfred", contributorType: "ProjectLeader" },
-      { name: ORGANIZATION_NAME, contributorType: "HostingInstitution" },
+      { name: ORGANIZATION_NAME, contributorType: "Sponsor" },
       { name: "Lovelace, Ada", contributorType: "Researcher" },
       { name: "Hopper, Grace", contributorType: "ProjectMember" },
       { name: "Noether, Emmy", contributorType: "Researcher" },
       { name: "Johnson, Katherine", contributorType: "DataManager" },
       { name: "Meitner, Lise", contributorType: "ProjectManager" },
+      ...ARCHIVE_CONTRIBUTORS.map(({ name, contributorType }) => ({
+        name,
+        contributorType,
+      })),
     ]);
   });
 
@@ -147,8 +196,8 @@ describe("a Core record mapped to DataCite", () => {
           nameType: "Personal",
           affiliation: [
             ORGANIZATION_AFFILIATION,
-            { name: osuLabel("OMP") },
-            { name: laboratoryLabel("UMR3589") },
+            osuAffiliation("OMP"),
+            laboratoryAffiliation("UMR3589"),
           ],
         },
       ],
@@ -201,8 +250,9 @@ describe("a Core record mapped to DataCite", () => {
               schemeUri: "https://ror.org",
             },
           ],
-          contributorType: "HostingInstitution",
+          contributorType: "Sponsor",
         },
+        ...ARCHIVE_CONTRIBUTORS,
       ],
       publisher: PUBLISHER,
       publicationYear: 2024,
@@ -349,7 +399,7 @@ describe("a Core record mapped to DataCite", () => {
           nameType: "Personal",
           affiliation: [
             ORGANIZATION_AFFILIATION,
-            { name: laboratoryLabel("UMR3589") },
+            laboratoryAffiliation("UMR3589"),
           ],
         },
       ],
@@ -829,10 +879,7 @@ describe("the creators of a DataCite record", () => {
           institutionalLaboratory: "UAR3470",
         }),
       ).creators[0]?.affiliation,
-    ).toEqual([
-      ORGANIZATION_AFFILIATION,
-      { name: "Institut Pythéas (PYTHEAS)" },
-    ]);
+    ).toEqual([ORGANIZATION_AFFILIATION, osuAffiliation("PYTHEAS")]);
   });
 
   it("should credit the collector when the Core names no Creator", () => {
@@ -936,6 +983,113 @@ describe("the resource type and descriptions of a DataCite record", () => {
       description: "Core Section, Hand sample of Granite.",
       descriptionType: "Abstract",
     });
+  });
+});
+
+describe("the archive of a DataCite record", () => {
+  const archiveContributors = (
+    repository: Partial<(typeof RESEARCH_PROJECT_SAMPLE)["repository"]>,
+  ) =>
+    toDataCiteSample(
+      core({
+        ...RESEARCH_PROJECT_SAMPLE,
+        repository: { ...RESEARCH_PROJECT_SAMPLE.repository, ...repository },
+      }),
+    )
+      .contributors.filter(({ contributorType }) =>
+        ["HostingInstitution", "ContactPerson"].includes(contributorType),
+      )
+      .map(({ name, contributorType }) => ({ name, contributorType }));
+
+  it.each([
+    {
+      rule: "the archive OSU alone when no laboratory is given",
+      repository: {
+        currentArchiveLaboratory: null,
+        currentArchiveContactFirstname: null,
+        currentArchiveContactLastname: null,
+      },
+      expected: [
+        { name: osuLabel("OASU"), contributorType: "HostingInstitution" },
+      ],
+    },
+    {
+      rule: "an OSU once when its archive laboratory shares its name",
+      repository: {
+        currentArchiveOsu: "PYTHEAS",
+        currentArchiveLaboratory: "UAR3470",
+        currentArchiveContactFirstname: null,
+        currentArchiveContactLastname: null,
+      },
+      expected: [
+        {
+          name: "Institut Pythéas (PYTHEAS)",
+          contributorType: "HostingInstitution",
+        },
+      ],
+    },
+    {
+      rule: "the archive contact by the one name given",
+      repository: {
+        currentArchiveOsu: null,
+        currentArchiveLaboratory: null,
+        currentArchiveContactFirstname: null,
+      },
+      expected: [{ name: "Curie", contributorType: "ContactPerson" }],
+    },
+    {
+      rule: "no archive contributor when the sample names no archive",
+      repository: {
+        currentArchiveOsu: null,
+        currentArchiveLaboratory: null,
+        currentArchiveContactFirstname: null,
+        currentArchiveContactLastname: null,
+      },
+      expected: [],
+    },
+  ])("should credit $rule", ({ repository, expected }) => {
+    expect(archiveContributors(repository)).toEqual(expected);
+  });
+});
+
+describe("the registry identifier of an archive", () => {
+  const archiveIdentifiers = (osu: string | null, laboratory: string | null) =>
+    toDataCiteSample(
+      core({
+        ...RESEARCH_PROJECT_SAMPLE,
+        repository: {
+          ...RESEARCH_PROJECT_SAMPLE.repository,
+          currentArchiveOsu: osu,
+          currentArchiveLaboratory: laboratory,
+        },
+      }),
+    )
+      .contributors.filter(
+        ({ contributorType }) => contributorType === "HostingInstitution",
+      )
+      .map(({ nameIdentifiers }) => nameIdentifiers);
+
+  it.each([
+    {
+      rule: "the RNSR number our catalog keys an OSU by",
+      osu: "OMP",
+      laboratory: null,
+      expected: [[rnsrNameIdentifier("200719584L")]],
+    },
+    {
+      rule: "the RNSR number of a laboratory named by a former code",
+      osu: null,
+      laboratory: "UAR 2050",
+      expected: [[rnsrNameIdentifier("202524628R")]],
+    },
+    {
+      rule: "no identifier for a structure RNSR does not list",
+      osu: "OSU-Externe",
+      laboratory: "UMR6554-CAEN",
+      expected: [undefined, undefined],
+    },
+  ])("should send $rule", ({ osu, laboratory, expected }) => {
+    expect(archiveIdentifiers(osu, laboratory)).toEqual(expected);
   });
 });
 
