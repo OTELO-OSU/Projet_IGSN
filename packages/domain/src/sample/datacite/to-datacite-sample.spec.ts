@@ -264,7 +264,10 @@ describe("a Core record mapped to DataCite", () => {
         { date: "2024-06-02T10:00:00.000Z", dateType: "Created" },
         { date: "2024-06-03T10:00:00.000Z", dateType: "Available" },
         { date: "2024-06-04T10:00:00.000Z", dateType: "Updated" },
-        { date: "2024-06-01T08:30/2024-06-01T11:00", dateType: "Collected" },
+        {
+          date: "2024-06-01T08:30+02:00/2024-06-01T11:00+02:00",
+          dateType: "Collected",
+        },
       ],
       language: "en",
       alternateIdentifiers: [
@@ -291,7 +294,13 @@ describe("a Core record mapped to DataCite", () => {
           resourceTypeGeneral: "PhysicalObject",
         },
       ],
-      sizes: ["2.4 kg", "350 mL", "12 cm", "8 cm", "4 cm"],
+      sizes: [
+        "2.4 kg",
+        "350 mL",
+        "length 12 cm",
+        "width 8 cm",
+        "thickness 4 cm",
+      ],
       rightsList: RIGHTS_LIST,
       geoLocations: [
         {
@@ -475,7 +484,7 @@ describe("the Collected date of a DataCite record", () => {
     {
       name: "a collection spread over time",
       sample: RESEARCH_PROJECT_SAMPLE,
-      date: "2024-06-01T08:30/2024-06-01T11:00",
+      date: "2024-06-01T08:30+02:00/2024-06-01T11:00+02:00",
     },
   ])("should carry the start alone for $name", ({ sample, date }) => {
     expect(toDataCiteSample(core(sample)).dates).toContainEqual({
@@ -483,6 +492,32 @@ describe("the Collected date of a DataCite record", () => {
       dateType: "Collected",
     });
   });
+
+  it.each([
+    { timeZone: "Europe/Paris", date: "2024-01-15T09:00+01:00" },
+    { timeZone: "Pacific/Tahiti", date: "2024-01-15T09:00-10:00" },
+    { timeZone: "UTC", date: "2024-01-15T09:00+00:00" },
+  ])(
+    "should write an hour-precision date with the offset $timeZone had on that day",
+    ({ timeZone, date }) => {
+      expect(
+        toDataCiteSample(
+          core({
+            ...RESEARCH_PROJECT_SAMPLE,
+            description: {
+              ...RESEARCH_PROJECT_SAMPLE.description!,
+              collectionDate: {
+                precision: "hour",
+                start: "2024-01-15T09:00",
+                end: "2024-01-15T09:00",
+                timeZone,
+              },
+            },
+          }),
+        ).dates,
+      ).toContainEqual({ date, dateType: "Collected" });
+    },
+  );
 
   it("should carry no Collected date when the sample has no collection date", () => {
     expect(
@@ -782,6 +817,21 @@ describe("the creators of a DataCite record", () => {
         nameIdentifierScheme: "ORCID",
         schemeUri: "https://orcid.org",
       },
+    ]);
+  });
+
+  it("should name an OSU once when its laboratory shares its name", () => {
+    expect(
+      toDataCiteSample(
+        core({
+          ...RESEARCH_PROJECT_SAMPLE,
+          institutionalOsu: "PYTHEAS",
+          institutionalLaboratory: "UAR3470",
+        }),
+      ).creators[0]?.affiliation,
+    ).toEqual([
+      ORGANIZATION_AFFILIATION,
+      { name: "Institut Pythéas (PYTHEAS)" },
     ]);
   });
 
