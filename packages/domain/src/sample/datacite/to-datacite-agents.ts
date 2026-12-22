@@ -9,7 +9,14 @@ import type {
   DataCiteCreator,
 } from "./datacite-schema.ts";
 
-import { ORCID_SCHEME_URI, ROR_SCHEME_URI } from "./datacite-schema.ts";
+import { findLaboratory } from "../../institutional-group/find-laboratory.ts";
+import { findOsu } from "../../institutional-group/find-osu.ts";
+import { fromLaboratoryUri, fromOsuUri } from "../core/institution-uri.ts";
+import {
+  ORCID_SCHEME_URI,
+  RNSR_SCHEME_URI,
+  ROR_SCHEME_URI,
+} from "./datacite-schema.ts";
 
 // The project's host institution supports the work: DataCite's Sponsor. Its
 // HostingInstitution is the archive holding the sample, from the curation.
@@ -31,8 +38,23 @@ const CONTRIBUTOR_TYPE_BY_ROLE: Record<
 
 type Registry = {
   id: string;
-  scheme: "ORCID" | "ROR";
+  scheme: "ORCID" | "ROR" | "RNSR";
   schemeUri: string;
+};
+
+// The Core names an OSU or a laboratory by its code; DataCite gets the RNSR
+// number our catalog keys it by, none for a structure RNSR does not list.
+const rnsrOf = (uri: string): Registry | null => {
+  const osu = fromOsuUri(uri);
+  const laboratory = fromLaboratoryUri(uri);
+  const id =
+    osu == null
+      ? laboratory == null
+        ? undefined
+        : findLaboratory(laboratory)?.id
+      : findOsu(osu)?.id;
+  if (id == null || id.startsWith("local:")) return null;
+  return { id, scheme: "RNSR", schemeUri: RNSR_SCHEME_URI };
 };
 
 const registryOf = (id: string | undefined): Registry | null => {
@@ -43,10 +65,10 @@ const registryOf = (id: string | undefined): Registry | null => {
   if (id.startsWith(`${ROR_SCHEME_URI}/`)) {
     return { id, scheme: "ROR", schemeUri: ROR_SCHEME_URI };
   }
-  return null;
+  return rnsrOf(id);
 };
 
-const toAffiliation = (organization: { id?: string; name: string }) => {
+const toAffiliation = (organization: Organization) => {
   const registry = registryOf(organization.id);
   if (registry == null) return { name: organization.name };
   return {
@@ -57,20 +79,24 @@ const toAffiliation = (organization: { id?: string; name: string }) => {
   };
 };
 
-// An OSU and a laboratory sharing a name stay apart in the Core by their URNs,
-// but DataCite only gets their name: the second would read as a duplicate.
-const toAffiliations = (
-  organizations: readonly { id?: string; name: string }[] | undefined,
-) => {
-  if (organizations == null) return undefined;
+type Organization = { id?: string; name: string };
+
+// An OSU and its support laboratory (PYTHEAS and UAR3470) stay apart in the
+// Core by their URNs, but share a name and an RNSR number in DataCite.
+const uniqueOrganizations = (organizations: readonly Organization[]) => {
   const seen = new Set<string>();
-  return organizations.map(toAffiliation).filter((affiliation) => {
-    const key = JSON.stringify(affiliation);
+  return organizations.filter((organization) => {
+    const key = JSON.stringify(toAffiliation(organization));
     if (seen.has(key)) return false;
     seen.add(key);
     return true;
   });
 };
+
+const toAffiliations = (organizations: readonly Organization[] | undefined) =>
+  organizations == null
+    ? undefined
+    : uniqueOrganizations(organizations).map(toAffiliation);
 
 const toNameIdentifiers = (id: string | undefined) => {
   const registry = registryOf(id);
@@ -146,13 +172,13 @@ export function toDataCiteRepositoryContributors(
   repository: CoreRepository | undefined,
 ): DataCiteContributor[] {
   if (repository == null) return [];
-  const archives = toAffiliations(repository.organizations) ?? [];
+  const archives = uniqueOrganizations(repository.organizations ?? []);
   const { contactFirstName, contactLastName } = repository;
   return [
-    ...archives.map(({ name, affiliationIdentifier }): DataCiteContributor => ({
+    ...archives.map(({ id, name }): DataCiteContributor => ({
       name,
       nameType: "Organizational",
-      nameIdentifiers: toNameIdentifiers(affiliationIdentifier),
+      nameIdentifiers: toNameIdentifiers(id),
       contributorType: "HostingInstitution",
     })),
     ...(contactFirstName == null && contactLastName == null
