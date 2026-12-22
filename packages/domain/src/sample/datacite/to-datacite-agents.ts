@@ -55,6 +55,21 @@ const toAffiliation = (organization: { id?: string; name: string }) => {
   };
 };
 
+// An OSU and a laboratory sharing a name stay apart in the Core by their URNs,
+// but DataCite only gets their name: the second would read as a duplicate.
+const toAffiliations = (
+  organizations: readonly { id?: string; name: string }[] | undefined,
+) => {
+  if (organizations == null) return undefined;
+  const seen = new Set<string>();
+  return organizations.map(toAffiliation).filter((affiliation) => {
+    const key = JSON.stringify(affiliation);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 const toAgent = ({ agent }: CoreAgentRole): DataCiteCreator => {
   const registry = registryOf(agent.id);
   const nameIdentifiers =
@@ -77,7 +92,7 @@ const toAgent = ({ agent }: CoreAgentRole): DataCiteCreator => {
     givenName: firstname,
     familyName: lastname,
     nameIdentifiers,
-    affiliation: agent.affiliations?.map(toAffiliation),
+    affiliation: toAffiliations(agent.affiliations),
   };
 };
 

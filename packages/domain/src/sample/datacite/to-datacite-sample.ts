@@ -44,8 +44,15 @@ const LICENCE_BY_URI: Record<string, Licence> = {
 
 type Quantity = { value: number; unitCode: string };
 
-const toSize = (quantity: Quantity | undefined): string[] =>
-  quantity == null ? [] : [`${quantity.value} ${quantity.unitCode}`];
+// A mass or a volume reads from its unit; the three lengths need their name.
+const toSize = (
+  quantity: Quantity | undefined,
+  dimension?: "length" | "width" | "thickness",
+): string[] => {
+  if (quantity == null) return [];
+  const size = `${quantity.value} ${quantity.unitCode}`;
+  return [dimension == null ? size : `${dimension} ${size}`];
+};
 
 // The local id rides here, typed, rather than as a second title DataCite
 // cannot tell from the main one.
@@ -108,9 +115,9 @@ export function toDataCiteSample(
     sizes: [
       ...toSize(physicalDescription?.mass),
       ...toSize(physicalDescription?.volume),
-      ...toSize(physicalDescription?.dimensions?.length),
-      ...toSize(physicalDescription?.dimensions?.width),
-      ...toSize(physicalDescription?.dimensions?.thickness),
+      ...toSize(physicalDescription?.dimensions?.length, "length"),
+      ...toSize(physicalDescription?.dimensions?.width, "width"),
+      ...toSize(physicalDescription?.dimensions?.thickness, "thickness"),
     ],
     rightsList: core.rightsAndAccess.rightsURIs.flatMap((rightsUri) => {
       const licence = LICENCE_BY_URI[rightsUri];

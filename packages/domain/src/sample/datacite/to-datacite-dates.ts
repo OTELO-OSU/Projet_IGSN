@@ -1,6 +1,8 @@
 import type { CoreSample } from "../core/core-sample-schema.ts";
 import type { DataCiteSample } from "./datacite-schema.ts";
 
+import { toOffsetDateTime } from "../../date/to-offset-date-time.ts";
+
 type CoreEventType =
   CoreSample["record"]["lifecycleEvents"][number]["eventType"];
 
@@ -20,8 +22,15 @@ const DATE_TYPE_BY_EVENT: Record<
 };
 
 export function toDataCiteDates(core: CoreSample): DataCiteDate[] {
-  const { collection_date_start: start, collection_date_end: end } =
-    core.production;
+  const {
+    collection_date_start: localStart,
+    collection_date_end: localEnd,
+    collectionDateTimeZone: timeZone,
+  } = core.production;
+  const zoned = (date: string | undefined): string | undefined =>
+    date == null || timeZone == null ? date : toOffsetDateTime(date, timeZone);
+  const start = zoned(localStart);
+  const end = zoned(localEnd);
   return [
     ...core.record.lifecycleEvents.flatMap(({ eventType, timestamp }) => {
       const dateType = DATE_TYPE_BY_EVENT[eventType];
