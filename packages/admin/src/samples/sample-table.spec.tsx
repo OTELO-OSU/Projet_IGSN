@@ -23,7 +23,7 @@ import { worker } from "../../test/msw.ts";
 import { SampleTable } from "./sample-table.tsx";
 
 const sample: AdminSampleListItem = {
-  owner: { name: "Curie", firstname: "Marie", status: "accepted" },
+  owner: { name: "Curie", firstname: "Marie", orcid: null, status: "accepted" },
   id: "3f2504e0-4f89-41d3-9a0c-0305e82c3301",
   name: "Basalte du Massif Central",
   localId: null,
@@ -519,7 +519,10 @@ describe("SampleTable", () => {
   });
 
   it.each<[string, AdminSampleListItem["owner"]]>([
-    ["a nameless owner", { name: null, firstname: null, status: "accepted" }],
+    [
+      "a nameless owner",
+      { name: null, firstname: null, orcid: null, status: "accepted" },
+    ],
     ["no owner", null],
   ])("should render an empty owner cell for %s", async (_, owner) => {
     const screen = await renderTable([{ ...sample, owner }]);

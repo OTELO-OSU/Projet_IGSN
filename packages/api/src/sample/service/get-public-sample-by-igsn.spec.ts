@@ -42,7 +42,11 @@ describe("getPublicSampleByIgsn", () => {
     // Act
     const found = await getPublicSampleByIgsn(db, published!.igsn!);
     // Assert
-    expect(found!.owner).toEqual({ name: "Dupont", firstname: "Marie" });
+    expect(found!.owner).toEqual({
+      name: "Dupont",
+      firstname: "Marie",
+      orcid: null,
+    });
   });
 
   pgTest("should return null when no sample has that igsn", async ({ db }) => {

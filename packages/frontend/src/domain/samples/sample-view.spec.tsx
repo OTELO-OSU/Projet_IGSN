@@ -1102,7 +1102,7 @@ describe("SampleView", () => {
     const screen = await render(
       <SampleView
         sample={sample({
-          owner: { firstname: "Ada", name: "Lovelace" },
+          owner: { firstname: "Ada", name: "Lovelace", orcid: null },
           publicationYear: 2026,
         })}
       />,

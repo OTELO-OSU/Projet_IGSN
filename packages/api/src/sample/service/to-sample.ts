@@ -271,7 +271,7 @@ type SampleRow = Selectable<DB["sample"]> & {
   })[];
   attachments?: Selectable<DB["sample_attachment"]>[];
   manualGroups?: ManualGroup[];
-  owner?: Pick<Selectable<DB["user"]>, "name" | "firstname"> | null;
+  owner?: Pick<Selectable<DB["user"]>, "name" | "firstname" | "orcid"> | null;
   parents?: RelatedSampleRow[];
   children?: RelatedSampleRow[];
   series?: RelatedSampleRow | null;
@@ -373,7 +373,11 @@ export function toSample(row: SampleRow): Sample {
     internalNumber: row.internal_number,
     manualGroups: row.manualGroups ?? [],
     owner: row.owner
-      ? { name: row.owner.name, firstname: row.owner.firstname }
+      ? {
+          name: row.owner.name,
+          firstname: row.owner.firstname,
+          orcid: row.owner.orcid,
+        }
       : null,
     parents: row.parents ?? [],
     children: row.children ?? [],

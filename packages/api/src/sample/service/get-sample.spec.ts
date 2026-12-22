@@ -25,7 +25,10 @@ describe("getSample", () => {
       const found = await getSample(db, created.id, owner.id);
       // Assert
       expect(found).toEqual({
-        sample: { ...created, owner: { name: null, firstname: null } },
+        sample: {
+          ...created,
+          owner: { name: null, firstname: null, orcid: null },
+        },
         role: "owner",
       });
     },
@@ -51,7 +54,10 @@ describe("getSample", () => {
     const found = await getSample(db, created.id, contributor.id);
 
     expect(found).toEqual({
-      sample: { ...created, owner: { name: null, firstname: null } },
+      sample: {
+        ...created,
+        owner: { name: null, firstname: null, orcid: null },
+      },
       role: "contributor",
     });
   });
@@ -68,7 +74,10 @@ describe("getSample", () => {
       const found = await getSample(db, created.id, other.id);
       // Assert
       expect(found).toEqual({
-        sample: { ...created, owner: { name: null, firstname: null } },
+        sample: {
+          ...created,
+          owner: { name: null, firstname: null, orcid: null },
+        },
         role: null,
       });
     },

@@ -306,24 +306,34 @@ describe("publishSample with DataCite configured", () => {
     },
   );
 
-  pgTest("should name the owner as the DOI creator", async ({ db }) => {
-    // Arrange
-    const created = await insertSample(db, publishableSample);
-    const owner = await insertUser(db, "marie.dupont-c03@univ-lorraine.fr", {
-      name: "Dupont",
-      firstname: "Marie",
-    });
-    await insertSampleOwner(db, created.id, owner.id);
-    // Act
-    const published = await publishSample(
-      db,
-      created.id,
-      "published",
-      STUB_DATACITE_CONFIG,
-    );
-    // Assert
-    expect(published?.owner).toEqual({ name: "Dupont", firstname: "Marie" });
-  });
+  pgTest(
+    "should name the owner as the DOI creator, identified by their account's ORCID",
+    async ({ db }) => {
+      // Arrange
+      const created = await insertSample(db, publishableSample);
+      const owner = await insertUser(db, "marie.dupont-c03@univ-lorraine.fr", {
+        name: "Dupont",
+        firstname: "Marie",
+        orcid: "0000-0003-1900-4100",
+      });
+      await insertSampleOwner(db, created.id, owner.id);
+      fetchMock.mockClear();
+      // Act
+      await publishSample(db, created.id, "published", STUB_DATACITE_CONFIG);
+      // Assert
+      const [, init] = fetchMock.mock.calls[0]!;
+      expect(JSON.parse(init.body).data.attributes.creators[0]).toMatchObject({
+        name: "Dupont, Marie",
+        nameIdentifiers: [
+          {
+            nameIdentifier: "https://orcid.org/0000-0003-1900-4100",
+            nameIdentifierScheme: "ORCID",
+            schemeUri: "https://orcid.org",
+          },
+        ],
+      });
+    },
+  );
 
   pgTest(
     "should PUT the sub-sample's DOI alone, leaving its published parent untouched",

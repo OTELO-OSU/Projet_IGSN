@@ -174,7 +174,7 @@ export function sampleOwnerQuery(eb: ExpressionBuilder<DB, "sample">) {
     eb
       .selectFrom("user_sample")
       .innerJoin("user", "user.id", "user_sample.user_id")
-      .select(["user.name", "user.firstname", "user.status"])
+      .select(["user.name", "user.firstname", "user.orcid", "user.status"])
       .whereRef("user_sample.sample_id", "=", "sample.id")
       .where("user_sample.role", "=", "owner")
       .limit(1),

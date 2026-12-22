@@ -284,7 +284,10 @@ export type PublishQuery = z.infer<typeof publishQuerySchema>;
 const adminSampleListItemSchema = sampleSchema.extend({
   owner: userSchema
     .pick({ name: true, firstname: true })
-    .extend({ status: userSchema.shape.status.optional() })
+    .extend({
+      orcid: userSchema.shape.orcid.default(null),
+      status: userSchema.shape.status.optional(),
+    })
     .nullable(),
 });
 

@@ -84,7 +84,7 @@ const parent: Sample = {
   igsn: "01K072TVWVFK5A1RRZ5MY4PPK9",
   doiPrefix: "10.5072",
   internalNumber: null,
-  owner: { name: "Curie", firstname: "Marie" },
+  owner: { name: "Curie", firstname: "Marie", orcid: null },
   manualGroups: [
     { id: "3f2504e0-4f89-41d3-9a0c-0305000000a1", name: "Basalt team" },
   ],
