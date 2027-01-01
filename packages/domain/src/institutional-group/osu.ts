@@ -133,7 +133,7 @@ export const OSUS: readonly Osu[] = [
   {
     id: "201420664E",
     code: "OSUNA",
-    name: "Observatoire des sciences de l'univers Nantes Atlantique",
+    name: "Unité d’appui et de recherche de l’OSUNA",
     organizationRors: [
       "02feahw73",
       "03gnr7b55",
